@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@euler/ui-luma/button';
-import { Input } from '@euler/ui-luma/input';
+import { Button, Input } from '@euler/ui-luma';
 import { pendingRedirectUrl, submitDispatch, type LoginMethod } from './api';
 import { formErrorOf, type FormError } from './errors';
 

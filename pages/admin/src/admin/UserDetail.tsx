@@ -5,17 +5,18 @@ import type {TableProps, TabsProps} from 'antd';
 import {EyeOutlined, EyeInvisibleOutlined, GoogleOutlined} from '@ant-design/icons';
 import {useTranslation} from 'react-i18next';
 
-import {DataTable} from '@euler/console-kit/components';
-import {DetailLayout} from '@euler/console-kit/components';
-import {InfoDescriptions} from '@euler/console-kit/components';
-import type {InfoFieldDescriptor} from '@euler/console-kit/components';
-import {fmtDateTime, dateTimeColumnWidth} from '@euler/console-kit/i18n';
 import {
     CopyableCell,
+    DataTable,
+    DetailLayout,
+    InfoDescriptions,
     MiddleEllipsisText,
     RowActions,
     computeActionsColumnWidth,
-} from '@euler/console-kit/table';
+    dateTimeColumnWidth,
+    fmtDateTime,
+    type InfoFieldDescriptor,
+} from '@euler/console-kit';
 import {apiGet, apiPut, apiDelete, extractApiError} from './_shared/api';
 
 /** A granted role/authority on a user. */

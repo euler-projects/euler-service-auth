@@ -11,8 +11,8 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@euler/ui-nova/alert-dialog';
-import {buttonVariants} from '@euler/ui-nova/button';
+    buttonVariants,
+} from '@euler/ui-nova';
 
 /**
  * Logout endpoint path. Sourced from the backend Thymeleaf shell via

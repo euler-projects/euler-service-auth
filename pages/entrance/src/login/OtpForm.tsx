@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@euler/ui-luma/button';
-import { Input } from '@euler/ui-luma/input';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@euler/ui-luma/input-otp';
 import {
+  Button,
+  Input,
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@euler/ui-luma/select';
+} from '@euler/ui-luma';
 import { issueOtpTicket, pendingRedirectUrl, submitDispatch, type LoginMethod } from './api';
 import { formErrorOf, type FormError } from './errors';
 
