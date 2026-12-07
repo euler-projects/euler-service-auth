@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:local": "EULER_UI_LOCAL=1 vite",
     "build": "tsc -b && vite build",
     "lint": "tsc --noEmit",
     "preview": "vite preview"

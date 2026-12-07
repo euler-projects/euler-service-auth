@@ -1,15 +1,17 @@
-import { defineConfig, type Alias } from 'vite';
+import { defineConfig, type Alias, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Opt-in local @euler-ui/* hot linking without mutating package.json / lockfiles:
-//   1. In euler-ui:   pnpm dev:js
-//   2. In pages/admin: EULER_UI_LOCAL=1 npm run dev
-// (Or pass a custom path: EULER_UI_LOCAL=/path/to/euler-ui npm run dev)
+//   npm run dev:local
+// (Or pass a custom path: EULER_UI_LOCAL=/path/to/euler-ui npm run dev;
+//  set EULER_UI_WATCH=0 to reuse an already-running euler-ui watcher.)
 const localFlag = process.env.EULER_UI_LOCAL;
 const eulerUiRoot = localFlag
   ? path.resolve(
@@ -39,9 +41,56 @@ const localEulerAliases: Alias[] = eulerUiRoot
     })
   : [];
 
+function localEulerWatchPlugin(rootDir: string): Plugin {
+  return {
+    name: 'euler-ui-local-watch',
+    apply: 'serve',
+    configureServer(server) {
+      if (!fs.existsSync(rootDir)) {
+        throw new Error(
+          `Local euler-ui not found at ${rootDir}. Run "npm run dev" instead, or set EULER_UI_LOCAL=/path/to/euler-ui.`,
+        );
+      }
+      if (process.env.EULER_UI_WATCH === '0') return;
+      const missingDist = localEulerPackages.some(
+        ([, relDir]) => !fs.existsSync(path.join(rootDir, relDir, 'dist/index.js')),
+      );
+      if (missingDist) {
+        const res = spawnSync('pnpm', ['build'], { cwd: rootDir, stdio: 'inherit' });
+        if (res.status !== 0) {
+          throw new Error(`Failed to build local euler-ui at ${rootDir}`);
+        }
+      }
+      const child = spawn('pnpm', ['-r', '--parallel', 'run', 'dev:js'], {
+        cwd: rootDir,
+        stdio: 'inherit',
+        detached: process.platform !== 'win32',
+      });
+      const cleanup = () => {
+        if (child.killed || child.exitCode !== null) return;
+        try {
+          if (process.platform !== 'win32' && child.pid) {
+            process.kill(-child.pid, 'SIGTERM');
+          } else {
+            child.kill('SIGTERM');
+          }
+        } catch {
+          // Process already exited.
+        }
+      };
+      server.httpServer?.once('close', cleanup);
+      process.once('exit', cleanup);
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    ...(eulerUiRoot ? [localEulerWatchPlugin(eulerUiRoot)] : []),
+  ],
   // No `base` override: the built index.html is served by Spring as a
   // Thymeleaf template while assets are copied to the static root, so
   // they must stay absolute (`/assets/…`). A relative `base: './'`
