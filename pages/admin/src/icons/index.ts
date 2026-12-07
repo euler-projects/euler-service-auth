@@ -10,8 +10,8 @@
  * devtools + eslint no-unused-vars conventions stay consistent with
  * lucide-react.
  */
-export {createIcon} from '@euler/ui-core/icons';
-export type {CustomIconProps, IconPath} from '@euler/ui-core/icons';
+export {createIcon} from '@euler-ui/core/icons';
+export type {CustomIconProps, IconPath} from '@euler-ui/core/icons';
 export {ShieldOAuth} from './shield-oauth';
 export {ShieldLock} from './shield-lock';
 export {Brand} from './brand';

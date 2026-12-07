@@ -4,7 +4,7 @@ import type {TablePaginationConfig, TableProps} from 'antd';
 import {useTranslation, Trans} from 'react-i18next';
 import {Link, useSearchParams} from 'react-router';
 
-import {DataTable} from '@euler/console-kit/components';
+import {DataTable} from '@euler-ui/console-kit/components';
 import {
     ACTION_COLUMN_WIDTH,
     CopyableCell,
@@ -13,8 +13,8 @@ import {
     RowActions,
     TwoLineCell,
     computeActionsColumnWidth,
-} from '@euler/console-kit/table';
-import type {OverflowTagItem, RowAction} from '@euler/console-kit/table';
+} from '@euler-ui/console-kit/table';
+import type {OverflowTagItem, RowAction} from '@euler-ui/console-kit/table';
 import {apiPost, apiPut, apiDelete, apiGet, extractApiError} from './_shared/api';
 
 const AUTHORITIES_COLUMN_WIDTH = 200;

@@ -16,7 +16,7 @@ import {
     dateTimeColumnWidth,
     fmtDateTime,
     type InfoFieldDescriptor,
-} from '@euler/console-kit';
+} from '@euler-ui/console-kit';
 import {apiGet, apiPut, apiDelete, extractApiError} from './_shared/api';
 
 /** A granted role/authority on a user. */

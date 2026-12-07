@@ -3,7 +3,7 @@ import {App as AntdApp, Button} from 'antd';
 import type {TablePaginationConfig, TableProps} from 'antd';
 import {useTranslation} from 'react-i18next';
 
-import {DataTable} from '@euler/console-kit/components';
+import {DataTable} from '@euler-ui/console-kit/components';
 import {
     ACTION_COLUMN_WIDTH,
     CopyableCell,
@@ -11,7 +11,7 @@ import {
     OverflowTags,
     RowActions,
     computeActionsColumnWidth,
-} from '@euler/console-kit/table';
+} from '@euler-ui/console-kit/table';
 import {extractApiError} from './_shared/api';
 
 // Page-local width budgets for tag-style columns. OverflowTags packs its

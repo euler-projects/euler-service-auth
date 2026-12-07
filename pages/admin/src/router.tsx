@@ -18,7 +18,7 @@
  * `useMatches()` returns the route table's `handle` fields.
  */
 import { createBrowserRouter, Navigate } from 'react-router';
-import { AntdAppRoute } from '@euler/console-kit/components';
+import { AntdAppRoute } from '@euler-ui/console-kit/components';
 import ConsoleLayout from './layout/ConsoleLayout';
 import User from './admin/User';
 import UserDetail from './admin/UserDetail';

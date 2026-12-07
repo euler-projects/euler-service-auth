@@ -48,8 +48,8 @@
  * only add height guarantees.
  *
  * Layout-scoped rules now travel with their owners in the packages:
- *   - console chrome  → @euler/console-kit (ConsoleLayout.css)
- *   - table cells     → @euler/console-kit (tableLayout.css)
+ *   - console chrome  → @euler-ui/console-kit (ConsoleLayout.css)
+ *   - table cells     → @euler-ui/console-kit (tableLayout.css)
  */
 html,
 body,

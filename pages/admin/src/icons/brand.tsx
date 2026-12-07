@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import {cn} from '@euler/ui-core';
+import {cn} from '@euler-ui/core';
 
 /**
  * Brand — Euler Project brand logo as a Lucide-compatible icon.

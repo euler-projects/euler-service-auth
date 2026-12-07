@@ -1,4 +1,4 @@
-import { createConsoleI18n } from '@euler/console-kit/i18n';
+import { createConsoleI18n } from '@euler-ui/console-kit/i18n';
 import enResources from './locales/en.json';
 import zhHansResources from './locales/zh-Hans.json';
 
@@ -6,7 +6,7 @@ import zhHansResources from './locales/zh-Hans.json';
  * Admin console i18n bootstrap.
  *
  * The machinery — locale negotiation, antd locale mapping, and the deep merge
- * of @euler/ui-nova a11y strings + console-kit shell strings UNDER this app's
+ * of @euler-ui/nova a11y strings + console-kit shell strings UNDER this app's
  * bundle — lives in createConsoleI18n. This module only supplies the
  * app-specific config and translation bundles.
  *

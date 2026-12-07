@@ -1,4 +1,4 @@
-import {createIcon} from '@euler/ui-core/icons';
+import {createIcon} from '@euler-ui/core/icons';
 
 /**
  * ShieldLock — Lucide-style shield outline with a padlock carved

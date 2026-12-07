@@ -2,29 +2,28 @@
 
 Admin frontend for `euler-service-auth`. Build artifacts are deployed into the parent Spring Boot project under `src/main/resources/static/assets/admin` and `src/main/resources/templates/admin`, where the entry page is rendered by Thymeleaf.
 
-The console follows a **dual-stack** architecture built on the shared `@euler/*` UI packages:
+The console follows a **dual-stack** architecture built on the shared `@euler-ui/*` UI packages:
 
-- **`@euler/console-kit` + `@euler/ui-nova`** own the shell and shared admin building blocks: `ConsoleShell` (sidebar, breadcrumb, dropdown menus, avatar / skeleton / tooltip), `DataTable`, `FilterPanel`, `DetailLayout`, `InfoDescriptions`, `AntdAppRoute`, `tableLayout`, and `createConsoleI18n`. Components ship as precompiled ESM, `.d.ts` declarations, and self-loading CSS — no local shadcn source tree or custom Vite plugin is required.
+- **`@euler-ui/console-kit` + `@euler-ui/nova`** own the shell and shared admin building blocks: `ConsoleShell` (sidebar, breadcrumb, dropdown menus, avatar / skeleton / tooltip), `DataTable`, `FilterPanel`, `DetailLayout`, `InfoDescriptions`, `AntdAppRoute`, `tableLayout`, and `createConsoleI18n`. Components ship as precompiled ESM, `.d.ts` declarations, and self-loading CSS — no local shadcn source tree or custom Vite plugin is required.
 - **Ant Design 6** owns the feature pages: user management, user detail, and OAuth2 client management.
 
-Splitting responsibilities this way lets the shell benefit from `@euler/ui-nova`'s modern aesthetics while feature pages keep antd's rich, business-oriented widgets (Table with server-side pagination, Descriptions, Popconfirm, Modal, complex Form validation, etc.). The antd `<App>` context (message / modal holders) is scoped to the business route tree only via `AntdAppRoute`, so its unlayered global rules never leak onto the console chrome.
+Splitting responsibilities this way lets the shell benefit from `@euler-ui/nova`'s modern aesthetics while feature pages keep antd's rich, business-oriented widgets (Table with server-side pagination, Descriptions, Popconfirm, Modal, complex Form validation, etc.). The antd `<App>` context (message / modal holders) is scoped to the business route tree only via `AntdAppRoute`, so its unlayered global rules never leak onto the console chrome.
 
 ## Tech Stack
 
 - React 19 + React Router 8 (`createBrowserRouter` + `RouterProvider`)
 - TypeScript 5 (strict) — the whole source tree is `.ts` / `.tsx`; there is no ESLint setup (`npm run lint` runs `tsc --noEmit`)
 - Vite 8 (build / dev server)
-- `@euler/ui-core`, `@euler/ui-nova`, `@euler/console-kit` (precompiled design-system primitives and console shell from Nexus)
-- Tailwind CSS v4 (for this app's own layout utilities, mapped to `@euler/ui-core` public theme tokens)
+- `@euler-ui/core`, `@euler-ui/nova`, `@euler-ui/console-kit` (precompiled public design-system primitives and console shell from npm)
+- Tailwind CSS v4 (for this app's own layout utilities, mapped to `@euler-ui/core` public theme tokens)
 - Ant Design 6 + `@ant-design/icons` 6 (feature pages only)
-- `lucide-react` icons + app-specific custom icons built via `createIcon` from `@euler/ui-core/icons` (`src/icons/`)
-- `i18next` 26 + `react-i18next` 17 (bootstrapped via `createConsoleI18n` from `@euler/console-kit/i18n`)
+- `lucide-react` icons + app-specific custom icons built via `createIcon` from `@euler-ui/core/icons` (`src/icons/`)
+- `i18next` 26 + `react-i18next` 17 (bootstrapped via `createConsoleI18n` from `@euler-ui/console-kit/i18n`)
 
 ## Requirements
 
 - Node.js >= 22.22.0 (required by `react-router` 8 and `vite` 8)
 - npm >= 10
-- Registry credentials configured in `~/.npmrc` for `@euler` scope (`https://repo.eulerproject.io/repository/euler-npm-registry/`)
 
 ## Install
 
@@ -82,13 +81,13 @@ The script switches into `pages/admin`, runs `npm ci && npm run build`, clears o
 ```
 pages/admin/
 ├── src/
-│   ├── admin/                     # Business feature pages (antd + @euler/console-kit)
+│   ├── admin/                     # Business feature pages (antd + @euler-ui/console-kit)
 │   │   ├── User.tsx               # user list + create/reset/enable/disable/delete
 │   │   ├── UserDetail.tsx         # user identities + authorities
 │   │   ├── OAuth2Client.tsx       # OAuth2 client list
 │   │   └── _shared/
 │   │       └── api.ts             # apiGet / apiPost / apiPut / apiDelete + extractApiError (CSRF)
-│   ├── icons/                     # App-specific custom icons via @euler/ui-core/icons
+│   ├── icons/                     # App-specific custom icons via @euler-ui/core/icons
 │   │   ├── brand.tsx              # Brand (Euler Project spiral-shell mark)
 │   │   ├── shield-lock.tsx        # ShieldLock (shield outline + padlock)
 │   │   ├── shield-oauth.tsx       # ShieldOAuth (shield outline + inner "A")
@@ -97,8 +96,8 @@ pages/admin/
 │   │   ├── index.ts               # createConsoleI18n wrapper + re-exports
 │   │   └── locales/               # zh-Hans.json, en.json
 │   ├── layout/                    # App-specific console shell wiring
-│   │   ├── ConsoleLayout.tsx      # configures ConsoleShell from @euler/console-kit/layout
-│   │   └── LogoutConfirmModal.tsx # @euler/ui-nova AlertDialog hosting the CSRF logout <form>
+│   │   ├── ConsoleLayout.tsx      # configures ConsoleShell from @euler-ui/console-kit/layout
+│   │   └── LogoutConfirmModal.tsx # @euler-ui/nova AlertDialog hosting the CSRF logout <form>
 │   ├── assets/                    # Static assets
 │   ├── index.css                  # App Tailwind v4 entry + public theme token mappings
 │   ├── main.tsx                   # ReactDOM entry (mounts RouterProvider)
@@ -108,13 +107,12 @@ pages/admin/
 ├── tsconfig.node.json             # TS config for vite.config.ts
 ├── vite.config.ts                 # Vite + React + @tailwindcss/vite + path alias
 ├── build.sh                       # Reproducible build & copy script (npm ci + npm run build)
-├── .npmrc                         # @euler scope -> Nexus registry
 └── package.json
 ```
 
 ## Routing
 
-All admin pages are mounted under `/admin/console` (the React Router `basename`) and wrapped by `ConsoleLayout`. Routes are declared in [`src/router.tsx`](./src/router.tsx) via `createBrowserRouter` (required so `useMatches()` returns the route table's `handle` fields) and mounted by [`src/main.tsx`](./src/main.tsx). The business routes are nested under an `AntdAppRoute` element (from `@euler/console-kit/components`) that provides the antd `<App>` context (message / modal holders) without wrapping the console chrome:
+All admin pages are mounted under `/admin/console` (the React Router `basename`) and wrapped by `ConsoleLayout`. Routes are declared in [`src/router.tsx`](./src/router.tsx) via `createBrowserRouter` (required so `useMatches()` returns the route table's `handle` fields) and mounted by [`src/main.tsx`](./src/main.tsx). The business routes are nested under an `AntdAppRoute` element (from `@euler-ui/console-kit/components`) that provides the antd `<App>` context (message / modal holders) without wrapping the console chrome:
 
 | Path (after basename) | Element | `handle.title` |
 | --- | --- | --- |
@@ -129,25 +127,25 @@ XHR calls from these pages target `/admin/api/**` on the same origin and rely on
 
 ## Console shell (`ConsoleLayout`)
 
-[`src/layout/ConsoleLayout.tsx`](./src/layout/ConsoleLayout.tsx) wires `ConsoleShell` from `@euler/console-kit/layout` with app-specific menu items, brand mark, user fetching (`/user`), `consoleI18n`, and the CSRF `LogoutConfirmModal`.
+[`src/layout/ConsoleLayout.tsx`](./src/layout/ConsoleLayout.tsx) wires `ConsoleShell` from `@euler-ui/console-kit/layout` with app-specific menu items, brand mark, user fetching (`/user`), `consoleI18n`, and the CSRF `LogoutConfirmModal`.
 
-- **Auto breadcrumb & dynamic page titles**: Breadcrumb segments are derived automatically from `handle.title` in [`src/router.tsx`](./src/router.tsx). When a page needs a dynamic title (e.g., an entity username), call `usePageTitle` from `@euler/console-kit/layout`:
+- **Auto breadcrumb & dynamic page titles**: Breadcrumb segments are derived automatically from `handle.title` in [`src/router.tsx`](./src/router.tsx). When a page needs a dynamic title (e.g., an entity username), call `usePageTitle` from `@euler-ui/console-kit/layout`:
 
 ```tsx
-import { usePageTitle } from '@euler/console-kit/layout';
+import { usePageTitle } from '@euler-ui/console-kit/layout';
 
 usePageTitle(user ? user.username : null); // null → falls back to handle.title
 ```
 
-- **Styling**: `@euler/console-kit` and `@euler/ui-nova` import their own precompiled CSS automatically. [`src/index.css`](./src/index.css) only compiles this app's own Tailwind utilities and maps them to `@euler/ui-core` public CSS variables (`--background`, `--foreground`, `--destructive`, etc.).
+- **Styling**: `@euler-ui/console-kit` and `@euler-ui/nova` import their own precompiled CSS automatically. [`src/index.css`](./src/index.css) only compiles this app's own Tailwind utilities and maps them to `@euler-ui/core` public CSS variables (`--background`, `--foreground`, `--destructive`, etc.).
 
 ## Sign-out
 
-[`src/layout/LogoutConfirmModal.tsx`](./src/layout/LogoutConfirmModal.tsx) uses `@euler/ui-nova/alert-dialog` and `@euler/ui-nova/button` to own the logout protocol: on open it fetches a fresh CSRF token from `/_csrf`, renders a real `<form action="/logout" method="post">` with the token as a hidden input (the action URL comes from the `<meta name="logout-processing-url">` injected by Thymeleaf), and delegates submission to the browser. Spring Security's 302 is followed natively, giving a clean full-page reload.
+[`src/layout/LogoutConfirmModal.tsx`](./src/layout/LogoutConfirmModal.tsx) uses `@euler-ui/nova/alert-dialog` and `@euler-ui/nova/button` to own the logout protocol: on open it fetches a fresh CSRF token from `/_csrf`, renders a real `<form action="/logout" method="post">` with the token as a hidden input (the action URL comes from the `<meta name="logout-processing-url">` injected by Thymeleaf), and delegates submission to the browser. Spring Security's 302 is followed natively, giving a clean full-page reload.
 
 ## Icons
 
-Menu / UI icons come from [`lucide-react`](https://lucide.dev). App-specific custom icons live in [`src/icons/`](./src/icons/) and are created with `createIcon` from `@euler/ui-core/icons`:
+Menu / UI icons come from [`lucide-react`](https://lucide.dev). App-specific custom icons live in [`src/icons/`](./src/icons/) and are created with `createIcon` from `@euler-ui/core/icons`:
 
 - `brand.tsx` — `Brand`, the Euler Project spiral-shell mark used in the sidebar header.
 - `shield-lock.tsx` / `shield-oauth.tsx` — `ShieldLock` and `ShieldOAuth`, used by the OAuth2 menu group.
@@ -157,27 +155,27 @@ Adding a new icon: drop a new file next to `shield-oauth.tsx`, call `createIcon(
 
 ## Internationalization
 
-[`src/i18n/index.ts`](./src/i18n/index.ts) delegates locale negotiation, antd locale mapping, and resource deep-merging to `createConsoleI18n` from `@euler/console-kit/i18n`.
+[`src/i18n/index.ts`](./src/i18n/index.ts) delegates locale negotiation, antd locale mapping, and resource deep-merging to `createConsoleI18n` from `@euler-ui/console-kit/i18n`.
 
 | Tag | Language |
 | --- | --- |
 | `zh-Hans` | Simplified Chinese |
 | `en` | English |
 
-`@euler/ui-nova` accessibility strings and `@euler/console-kit` shell strings (`common.*`, `descriptions.*`, `breadcrumb.*`, `header.*`, `language.*`) are merged automatically underneath [`src/i18n/locales/`](./src/i18n/locales/).
+`@euler-ui/nova` accessibility strings and `@euler-ui/console-kit` shell strings (`common.*`, `descriptions.*`, `breadcrumb.*`, `header.*`, `language.*`) are merged automatically underneath [`src/i18n/locales/`](./src/i18n/locales/).
 
 ## Adding a new page
 
-1. Create the page component under `src/admin/` (feature pages typically use antd + `@euler/console-kit/components`). Register it inside the `AntdAppRoute` node in [`src/router.tsx`](./src/router.tsx) if it calls `App.useApp()`.
+1. Create the page component under `src/admin/` (feature pages typically use antd + `@euler-ui/console-kit/components`). Register it inside the `AntdAppRoute` node in [`src/router.tsx`](./src/router.tsx) if it calls `App.useApp()`.
 2. Register the route in [`src/router.tsx`](./src/router.tsx) with `handle: { title: '<i18n-key>' }` so the breadcrumb picks it up automatically.
 3. If the page belongs to a submenu group, add an entry to `buildMenuItems` in [`src/layout/ConsoleLayout.tsx`](./src/layout/ConsoleLayout.tsx).
 4. Add the corresponding i18n keys under `nav.*` (menu label) and any page-specific keys under a dedicated namespace in [`src/i18n/locales/`](./src/i18n/locales/).
 
 ## Updating shared UI components
 
-Shared design-system primitives (`@euler/ui-nova`) and console building blocks (`@euler/console-kit`) are maintained in the `euler-ui` repository using the shadcn CLI and published to Nexus. To pick up new `0.0.x` patch releases here:
+Shared design-system primitives (`@euler-ui/nova`) and console building blocks (`@euler-ui/console-kit`) are maintained in the `euler-ui` repository using the shadcn CLI and published publicly to npm. To pick up new releases here:
 
 ```bash
-npm update @euler/ui-core @euler/ui-nova @euler/console-kit
+npm update @euler-ui/core @euler-ui/nova @euler-ui/console-kit
 npm run lint && npm run build
 ```

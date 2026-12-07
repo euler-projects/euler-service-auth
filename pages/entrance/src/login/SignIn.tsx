@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorAlert } from '@/components/ErrorAlert';
-import { Button, Separator } from '@euler/ui-luma';
+import { Button, Separator } from '@euler-ui/luma';
 import { GoogleIcon } from '@/icons/google';
 import { metaContent } from '@/lib/meta';
 import { fetchLoginMethods, PASSWORD_FALLBACK, submitDispatch, type LoginMethod } from './api';

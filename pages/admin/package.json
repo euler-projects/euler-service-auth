@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.2.5",
-    "@euler/console-kit": "~0.0.1",
-    "@euler/ui-core": "~0.0.1",
-    "@euler/ui-nova": "~0.0.1",
+    "@euler-ui/console-kit": "~0.0.1-alpha.1",
+    "@euler-ui/core": "~0.0.1-alpha.1",
+    "@euler-ui/nova": "~0.0.1-alpha.1",
     "antd": "^6.4.4",
     "i18next": "^26.3.1",
     "lucide-react": "^0.469.0",

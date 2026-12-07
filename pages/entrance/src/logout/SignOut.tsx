@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorAlert } from '@/components/ErrorAlert';
-import { Button } from '@euler/ui-luma/button';
+import { Button } from '@euler-ui/luma/button';
 import { metaContent } from '@/lib/meta';
 import { fetchCsrfToken, type CsrfToken } from '@/login/api';
 

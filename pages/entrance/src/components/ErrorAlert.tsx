@@ -1,6 +1,6 @@
 import { CircleAlertIcon } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@euler/ui-luma/alert';
-import { cn } from '@euler/ui-core/utils';
+import { Alert, AlertDescription, AlertTitle } from '@euler-ui/luma/alert';
+import { cn } from '@euler-ui/core/utils';
 import type { FormError } from '@/login/errors';
 
 /**

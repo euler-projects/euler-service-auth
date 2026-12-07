@@ -1,13 +1,13 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import { createLocaleMatcher } from '@euler/ui-core/i18n';
+import { createLocaleMatcher } from '@euler-ui/core/i18n';
 import enResources from './locales/en.json';
 import zhHansResources from './locales/zh-Hans.json';
 
 const STORAGE_KEY = 'entrance.locale';
 
-// Locale negotiation is shared with the rest of the org via @euler/ui-core
+// Locale negotiation is shared with the rest of the org via @euler-ui/core
 // (antd-free, so it fits this consumer-facing app). The array order drives
 // any language switcher; `en` is the fallback.
 const matcher = createLocaleMatcher(['zh-Hans', 'en'], 'en');

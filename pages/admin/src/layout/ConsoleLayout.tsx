@@ -12,8 +12,8 @@ import {
     Users,
 } from 'lucide-react';
 
-import { ConsoleShell } from '@euler/console-kit/layout';
-import type { CurrentUser, MenuItem } from '@euler/console-kit/layout';
+import { ConsoleShell } from '@euler-ui/console-kit/layout';
+import type { CurrentUser, MenuItem } from '@euler-ui/console-kit/layout';
 
 import { Brand, ShieldLock } from '@/icons';
 import { consoleI18n } from '../i18n';
@@ -49,7 +49,7 @@ const buildMenuItems = (t: TFunction): MenuItem[] => [
 
 /**
  * ConsoleLayout — the user-center admin wiring around the shared
- * `ConsoleShell` chrome (@euler/console-kit). Everything project-specific
+ * `ConsoleShell` chrome (@euler-ui/console-kit). Everything project-specific
  * lives here, so the shell stays reusable:
  *   - the nav tree (buildMenuItems, from i18n `nav.*`),
  *   - the brand icon + fallback site name (a `<meta name="site-name">` tag,

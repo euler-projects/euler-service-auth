@@ -12,7 +12,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@euler/ui-luma';
+} from '@euler-ui/luma';
 import { issueOtpTicket, pendingRedirectUrl, submitDispatch, type LoginMethod } from './api';
 import { formErrorOf, type FormError } from './errors';
 
