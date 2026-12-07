@@ -1,10 +1,41 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Alias } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Opt-in local @euler-ui/* hot linking without mutating package.json / lockfiles:
+//   1. In euler-ui:      pnpm dev:js
+//   2. In pages/entrance: EULER_UI_LOCAL=1 npm run dev
+// (Or pass a custom path: EULER_UI_LOCAL=/path/to/euler-ui npm run dev)
+const localFlag = process.env.EULER_UI_LOCAL;
+const eulerUiRoot = localFlag
+  ? path.resolve(
+      __dirname,
+      localFlag === '1' || localFlag === 'true'
+        ? '../../../euler-ui'
+        : localFlag,
+    )
+  : null;
+
+const localEulerPackages: [string, string][] = [
+  ['@euler-ui/core', 'packages/ui-core'],
+  ['@euler-ui/luma', 'packages/ui-luma'],
+];
+
+const localEulerAliases: Alias[] = eulerUiRoot
+  ? localEulerPackages.flatMap(([pkg, relDir]) => {
+      const distDir = path.join(eulerUiRoot, relDir, 'dist');
+      const escaped = pkg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return [
+        { find: new RegExp(`^${escaped}$`), replacement: path.join(distDir, 'index.js') },
+        { find: new RegExp(`^${escaped}/(.+\\.css)$`), replacement: path.join(distDir, '$1') },
+        { find: new RegExp(`^${escaped}/(.+)$`), replacement: path.join(distDir, '$1.js') },
+      ];
+    })
+  : [];
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -14,15 +45,29 @@ export default defineConfig({
   // they must stay absolute (`/assets/…`). A relative `base: './'`
   // would resolve against the security page route and 404.
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, 'src'),
-    },
+    alias: [
+      ...localEulerAliases,
+      { find: '@', replacement: path.resolve(__dirname, 'src') },
+    ],
+    ...(eulerUiRoot
+      ? {
+          dedupe: ['react', 'react-dom', 'i18next', 'react-i18next'],
+        }
+      : {}),
   },
+  ...(eulerUiRoot
+    ? {
+        optimizeDeps: {
+          exclude: localEulerPackages.map(([pkg]) => pkg),
+        },
+      }
+    : {}),
   server: {
     // A different port from the admin app (5173) so both dev servers
     // can run side by side.
     port: 5174,
     host: '0.0.0.0',
+    ...(eulerUiRoot ? { fs: { allow: [__dirname, eulerUiRoot] } } : {}),
   },
   build: {
     outDir: 'dist',
