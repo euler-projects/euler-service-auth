@@ -1,0 +1,28 @@
+# Version control & IDE
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+.DS_Store
+
+# Local secrets & runtime state
+.env
+jwk/keys/
+var/
+src/main/resources/application-local.yml
+
+# Local build outputs & dependencies (rebuilt cleanly inside Docker)
+target/
+pages/*/node_modules/
+pages/*/dist/
+pages/*/tsconfig.tsbuildinfo
+src/main/resources/static/assets/
+src/main/resources/templates/admin/
+src/main/resources/templates/entrance/
+
+# Docs & helper scripts
+doc/
+mkimg.sh
+README.md
+LICENSE
