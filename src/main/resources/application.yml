@@ -202,11 +202,15 @@ euler:
         session-aware: true
 
 # ---- OTP delivery gateways ----
-# Each channel activates only when its api-key is present; the keys below are
-# commented out so both channels stay disabled by default. Enable one by
-# providing the api-key via a profile override, e.g. in application-local.yml:
-#     yunpian:
-#       api-key: ${YUNPIAN_APIKEY}
+# SMS (YunPian) activates only when yunpian.api-key is present.
+# Email activates according to otp.email.provider (none by default); once a
+# provider is selected (resend or sendgrid), its required credentials must be
+# provided or startup fails fast.
+
+otp:
+  email:
+    # Active email OTP provider: none (default) | resend | sendgrid
+    provider: ${OTP_EMAIL_PROVIDER:none}
 
 yunpian:
   # api-key: ${YUNPIAN_APIKEY}
@@ -215,8 +219,19 @@ yunpian:
     # Required fallback template; used when purpose is missing or unmatched.
     default: ${YUNPIAN_DEFAULT_TEMPLATE}
 
+resend:
+  api-key: ${RESEND_APIKEY}
+  # api-url: https://api.resend.com/emails
+  from:
+    email: ${RESEND_SENDER_EMAIL:no-reply@eulerproject.org}
+    name: ${RESEND_SENDER_NAME:Euler Projects}
+  # subject: # Optional subject override; defaults to the template's configured subject.
+  templates:
+    # Required fallback published template id or alias; used when purpose is missing or unmatched.
+    default: ${RESEND_DEFAULT_TEMPLATE}
+
 sendgrid:
-  # api-key: ${SENDGRID_APIKEY}
+  api-key: ${SENDGRID_APIKEY}
   # api-url: https://api.sendgrid.com/v3/mail/send
   from:
     email: ${SENDGRID_SENDER_EMAIL:no-reply@eulerproject.org}

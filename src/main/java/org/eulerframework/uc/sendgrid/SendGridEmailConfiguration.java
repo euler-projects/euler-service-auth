@@ -25,13 +25,15 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
  * Activates the SendGrid email {@link SendGridEmailOneTimePasswordChannel} when
- * {@code sendgrid.api-key} is configured. The {@code DelegatingOneTimePasswordChannel}
- * assembled by {@code OneTimePasswordChannelConfiguration} routes OTP deliveries with
+ * {@code otp.email.provider=sendgrid}. Missing required {@code sendgrid.*}
+ * properties (such as {@code sendgrid.api-key}) fail startup immediately. The
+ * {@code DelegatingOneTimePasswordChannel} assembled by
+ * {@code OneTimePasswordChannelConfiguration} routes OTP deliveries with
  * {@code channel=email} to this channel via its explicit routing table.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(SendGridProperties.class)
-@ConditionalOnProperty(prefix = "sendgrid", name = "api-key")
+@ConditionalOnProperty(prefix = "otp.email", name = "provider", havingValue = "sendgrid")
 public class SendGridEmailConfiguration {
 
     @Bean("sendGridEmailOneTimePasswordChannel")

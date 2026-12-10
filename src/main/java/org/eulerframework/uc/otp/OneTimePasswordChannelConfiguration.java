@@ -20,13 +20,16 @@ import org.eulerframework.security.authentication.otp.DelegatingOneTimePasswordC
 import org.eulerframework.security.authentication.otp.OneTimePasswordChannel;
 import org.eulerframework.security.authentication.otp.SingleOneTimePasswordChannel;
 import org.eulerframework.security.authentication.otp.StdoutOneTimePasswordChannel;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.util.Assert;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -43,6 +46,7 @@ import java.util.concurrent.ThreadPoolExecutor;
  * keep development setups working.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties(OtpEmailProperties.class)
 public class OneTimePasswordChannelConfiguration {
 
     /**
@@ -76,7 +80,14 @@ public class OneTimePasswordChannelConfiguration {
     @Primary
     public DelegatingOneTimePasswordChannel oneTimePasswordChannel(List<SingleOneTimePasswordChannel> channels) {
         Map<String, OneTimePasswordChannel> routes = new LinkedHashMap<>();
-        channels.forEach(channel -> routes.put(channel.getChannel(), channel));
+        channels.forEach(channel -> {
+            String channelName = channel.getChannel();
+            Assert.hasText(channelName, () -> "Channel name must not be empty for " + channel.getClass().getName());
+            String normalized = channelName.toLowerCase(Locale.ROOT);
+            OneTimePasswordChannel existing = routes.putIfAbsent(normalized, channel);
+            Assert.isNull(existing, () -> "Duplicate OneTimePasswordChannel registered for channel '"
+                    + channelName + "': " + existing.getClass().getName() + " and " + channel.getClass().getName());
+        });
         if (routes.isEmpty()) {
             // No gateway configured (e.g. local dev without credentials) -
             // print OTPs to the log instead of failing.
