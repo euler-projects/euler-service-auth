@@ -2,7 +2,7 @@ import {useEffect, useMemo, useState, useCallback} from 'react';
 import {App as AntdApp, Button, Modal, Form, Input, Select, Checkbox, Spin} from 'antd';
 import type {TablePaginationConfig, TableProps} from 'antd';
 import {useTranslation, Trans} from 'react-i18next';
-import {Link, useSearchParams} from 'react-router';
+import {Link, useNavigate, useSearchParams} from 'react-router';
 
 import {DataTable} from '@euler-ui/console-kit/components';
 import {
@@ -15,7 +15,7 @@ import {
     computeActionsColumnWidth,
 } from '@euler-ui/console-kit/table';
 import type {OverflowTagItem, RowAction} from '@euler-ui/console-kit/table';
-import {apiPost, apiPut, apiDelete, apiGet, extractApiError} from './_shared/api';
+import {apiPost, apiPut, apiPatch, apiDelete, apiGet, extractApiError} from './_shared/api';
 
 const AUTHORITIES_COLUMN_WIDTH = 200;
 const STATUS_COLUMN_WIDTH = 180;
@@ -76,8 +76,12 @@ const User = () => {
     // `<App>` context comes from AntdAppRoute (see router.tsx), so the
     // page needs no message holder of its own.
     const {message} = AntdApp.useApp();
+    const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const initialPage = parseInt(searchParams.get('page') || '1', 10);
+    const [tableParams, setTableParams] = useState<TableParams>({
+        pagination: {current: initialPage, pageSize: 10, total: 0},
+    });
     const OP_TYPE_CREATE = 'create';
     const OP_TYPE_RESET_PW = 'reset-pw';
     const OP_TYPE_ENABLE = 'enable';
@@ -225,7 +229,13 @@ const User = () => {
             render: (_, record) => {
                 const toggleType = record.enabled ? OP_TYPE_DISABLE : OP_TYPE_ENABLE;
                 const actions: RowAction[] = [
-                    {key: 'detail', label: t('user.detail'), onClick: () => {}},
+                    {
+                        key: 'detail',
+                        label: t('user.detail'),
+                        onClick: () => navigate(encodeURIComponent(record.userId), {
+                            state: {fromPage: tableParams.pagination.current},
+                        }),
+                    },
                     {key: 'toggle', label: record.enabled ? t('user.disable') : t('user.enable'), onClick: () => showConfirmModal(record, toggleType)},
                     {key: 'reset', label: t('user.resetPassword'), onClick: () => showResetPasswordModal(record)},
                     {key: 'delete', label: t('user.delete'), danger: true, onClick: () => showConfirmModal(record, OP_TYPE_DELETE)},
@@ -240,7 +250,7 @@ const User = () => {
                 );
             },
         },
-    ], [t, toggleMeasureLabel, actionColumnWidth, phoneMap]);
+    ], [t, toggleMeasureLabel, actionColumnWidth, phoneMap, navigate, tableParams.pagination.current]);
 
     const prefixSelector = (
         <Form.Item name="prefix" noStyle>
@@ -265,7 +275,7 @@ const User = () => {
     const showConfirmModal = (user: UserRow, operateType: string) => {
         setFormType(operateType);
         setModalTitle(null);
-        form.setFieldsValue({...user, authorities: null});
+        form.setFieldsValue({userId: user.userId, username: user.username});
         setIsModalOpen(true);
     };
     const handleOk = () => form.submit();
@@ -295,10 +305,10 @@ const User = () => {
             apiPut(`/admin/api/users/${encodeURIComponent(userData.userId ?? '')}/password`, {password: userData.password})
                 .then(() => { setIsModalOpen(false); form.resetFields(); });
         } else if (formType === OP_TYPE_ENABLE || formType === OP_TYPE_DISABLE) {
-            apiPut(`/admin/api/users/${encodeURIComponent(userData.userId ?? '')}`, toUserRequestObject({
-                ...userData,
+            apiPatch(`/admin/api/users/${encodeURIComponent(userData.userId ?? '')}`, {
                 enabled: formType === OP_TYPE_ENABLE,
-            })).then(() => { setIsModalOpen(false); form.resetFields(); fetchData(); });
+            }).then(() => { setIsModalOpen(false); form.resetFields(); fetchData(); })
+                .catch((err) => { message.error(extractApiError(err)); });
         } else if (formType === OP_TYPE_DELETE) {
             apiDelete(`/admin/api/users/${encodeURIComponent(userData.userId ?? '')}`)
                 .then(() => { setIsModalOpen(false); form.resetFields(); fetchData(); });
@@ -311,9 +321,6 @@ const User = () => {
     const [formType, setFormType] = useState<string>(OP_TYPE_CREATE);
     const [data, setData] = useState<UserRow[]>();
     const [loading, setLoading] = useState(false);
-    const [tableParams, setTableParams] = useState<TableParams>({
-        pagination: {current: initialPage, pageSize: 10, total: 0},
-    });
 
     const fetchData = () => {
         setLoading(true);
@@ -402,10 +409,10 @@ const User = () => {
                             options={[{label: t('user.role.user'), value: 'user'}, {label: t('user.role.admin'), value: 'admin'}]}/>
                     </Form.Item>
                 )}
-                {(isCreate || isEnableUser || isDisableUser) && <Form.Item name="enabled" valuePropName="checked" initialValue={true} hidden><Checkbox/></Form.Item>}
-                {(isCreate || isEnableUser || isDisableUser) && <Form.Item name="credentialsNonExpired" valuePropName="checked" initialValue={true} hidden><Checkbox/></Form.Item>}
-                {(isCreate || isEnableUser || isDisableUser) && <Form.Item name="accountNonExpired" valuePropName="checked" initialValue={true} hidden><Checkbox/></Form.Item>}
-                {(isCreate || isEnableUser || isDisableUser) && <Form.Item name="accountNonLocked" valuePropName="checked" initialValue={true} hidden><Checkbox/></Form.Item>}
+                {isCreate && <Form.Item name="enabled" valuePropName="checked" initialValue={true} hidden><Checkbox/></Form.Item>}
+                {isCreate && <Form.Item name="credentialsNonExpired" valuePropName="checked" initialValue={true} hidden><Checkbox/></Form.Item>}
+                {isCreate && <Form.Item name="accountNonExpired" valuePropName="checked" initialValue={true} hidden><Checkbox/></Form.Item>}
+                {isCreate && <Form.Item name="accountNonLocked" valuePropName="checked" initialValue={true} hidden><Checkbox/></Form.Item>}
             </Form>
         );
     };

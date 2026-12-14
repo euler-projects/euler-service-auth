@@ -1,6 +1,7 @@
 package org.eulerframework.uc.service;
 
 import org.eulerframework.data.util.EntityUtils;
+import org.eulerframework.resource.Tag;
 import org.eulerframework.security.core.EulerUser;
 import org.eulerframework.security.core.EulerUserService;
 import org.eulerframework.security.core.identity.UserIdentity;
@@ -14,6 +15,7 @@ import org.eulerframework.uc.entity.UserEntity;
 import org.eulerframework.uc.entity.UserTagEntity;
 import org.eulerframework.uc.model.Authority;
 import org.eulerframework.uc.model.User;
+import org.eulerframework.uc.model.UserDto;
 import org.eulerframework.uc.repository.UserAuthorityRepository;
 import org.eulerframework.uc.repository.UserRepository;
 import org.eulerframework.uc.repository.UserTagRepository;
@@ -129,74 +131,58 @@ public class UserService implements EulerUserService {
         userEntity.setEnabled(user.isEnabled());
 
         if (user.getAuthorities() != null) {
-            List<UserAuthorityEntity> newUserAuthorityEntities = this.getUserAuthorityEntities(user);
-            Set<String> newAuthorities = newUserAuthorityEntities.stream().map(UserAuthorityEntity::getAuthority).collect(Collectors.toSet());
-
-            List<UserAuthorityEntity> existsUserAuthorityEntities = this.userDao.queryUserAuthoritiesByUserId(user.getUserId());
-            Set<String> existsAuthorities = existsUserAuthorityEntities.stream().map(UserAuthorityEntity::getAuthority).collect(Collectors.toSet());
-
-            List<UserAuthorityEntity> willDelete = new ArrayList<>();
-            List<UserAuthorityEntity> willAdd = new ArrayList<>();
-
-            for (UserAuthorityEntity userAuthorityEntity : existsUserAuthorityEntities) {
-                if (!newAuthorities.contains(userAuthorityEntity.getAuthority())) {
-                    willDelete.add(userAuthorityEntity);
-                }
-            }
-
-            for (UserAuthorityEntity userAuthorityEntity : newUserAuthorityEntities) {
-                if (!existsAuthorities.contains(userAuthorityEntity.getAuthority())) {
-                    willAdd.add(userAuthorityEntity);
-                }
-            }
-
-
-            if (!CollectionUtils.isEmpty(willDelete)) {
-                this.userAuthorityRepository.deleteAllByIdInBatch(willDelete.stream().map(UserAuthorityEntity::getId).collect(Collectors.toSet()));
-            }
-            if (!CollectionUtils.isEmpty(willAdd)) {
-                this.userAuthorityRepository.saveAll(willAdd);
-            }
+            this.syncUserAuthorities(user.getUserId(), user.getAuthorities());
         }
 
         if (user.getTags() != null) {
-            List<UserTagEntity> newUserTagEntities = this.getUserTagEntities(user);
-            Set<String> newTagKeys = newUserTagEntities.stream().map(UserTagEntity::getTagKey).collect(Collectors.toSet());
+            this.syncUserTags(user.getUserId(), user.getTags());
+        }
 
-            List<UserTagEntity> existsUserTagEntities = this.userDao.queryUserTagEntitiesByUserId(user.getUserId());
-            Map<String /*tagKey*/, UserTagEntity> existsTags = existsUserTagEntities.stream()
-                    .collect(Collectors.toMap(UserTagEntity::getTagKey, Function.identity()));
+        this.userRepository.save(userEntity);
+    }
 
-            List<UserTagEntity> willDelete = new ArrayList<>();
-            List<UserTagEntity> willAdd = new ArrayList<>();
-            List<UserTagEntity> willUpdate = new ArrayList<>();
+    /**
+     * Partially updates an existing user using HTTP {@code PATCH} semantics:
+     * only non-{@code null} fields in {@code patch} are applied; omitted
+     * ({@code null}) fields leave the persisted state unchanged.
+     *
+     * @param userId the user identifier
+     * @param patch  the fields to patch
+     */
+    @Transactional
+    public void patchUser(String userId, UserDto patch) {
+        Assert.hasText(userId, "userId must not be empty");
+        Assert.notNull(patch, "patch must not be null");
 
-            for (UserTagEntity existsUserTagEntity : existsUserTagEntities) {
-                if (!newTagKeys.contains(existsUserTagEntity.getTagKey())) {
-                    willDelete.add(existsUserTagEntity);
-                }
-            }
+        UserEntity userEntity = this.userDao.queryUserEntityByUserId(userId);
+        if (userEntity == null) {
+            throw new EulerUserNotFountException("User not found, userId: " + userId);
+        }
 
-            for (UserTagEntity newUserTagEntity : newUserTagEntities) {
-                UserTagEntity existsUserTagEntity;
-                if ((existsUserTagEntity = existsTags.get(newUserTagEntity.getTagKey())) == null) {
-                    willAdd.add(newUserTagEntity);
-                } else if (!Objects.equals(existsUserTagEntity.getTagValue(), newUserTagEntity.getTagValue())) {
-                    existsUserTagEntity.setTagValue(newUserTagEntity.getTagValue());
-                    willUpdate.add(existsUserTagEntity);
-                }
-            }
+        // username cannot be updated
+        // password cannot be updated
+        EntityUtils.updateNullableField(patch.getEmail(), userEntity::setEmail);
+        EntityUtils.updateNullableField(patch.getPhone(), userEntity::setPhone);
 
+        if (patch.getAccountNonExpired() != null) {
+            userEntity.setAccountNonExpired(patch.getAccountNonExpired());
+        }
+        if (patch.getAccountNonLocked() != null) {
+            userEntity.setAccountNonLocked(patch.getAccountNonLocked());
+        }
+        if (patch.getCredentialsNonExpired() != null) {
+            userEntity.setCredentialsNonExpired(patch.getCredentialsNonExpired());
+        }
+        if (patch.getEnabled() != null) {
+            userEntity.setEnabled(patch.getEnabled());
+        }
 
-            if (!CollectionUtils.isEmpty(willDelete)) {
-                this.userTagRepository.deleteAllByIdInBatch(willDelete.stream().map(UserTagEntity::getId).collect(Collectors.toSet()));
-            }
-            if (!CollectionUtils.isEmpty(willAdd)) {
-                this.userTagRepository.saveAll(willAdd);
-            }
-            if (!CollectionUtils.isEmpty(willUpdate)) {
-                this.userTagRepository.saveAll(willUpdate);
-            }
+        if (patch.getAuthorities() != null) {
+            this.syncUserAuthorities(userId, patch.getAuthorities());
+        }
+
+        if (patch.getTags() != null) {
+            this.syncUserTags(userId, patch.getTags());
         }
 
         this.userRepository.save(userEntity);
@@ -265,8 +251,81 @@ public class UserService implements EulerUserService {
     }
 
 
+    private void syncUserAuthorities(String userId, Collection<Authority> authorities) {
+        List<UserAuthorityEntity> newUserAuthorityEntities = this.toUserAuthorityEntities(userId, authorities);
+        Set<String> newAuthorities = newUserAuthorityEntities.stream().map(UserAuthorityEntity::getAuthority).collect(Collectors.toSet());
+
+        List<UserAuthorityEntity> existsUserAuthorityEntities = this.userDao.queryUserAuthoritiesByUserId(userId);
+        Set<String> existsAuthorities = existsUserAuthorityEntities.stream().map(UserAuthorityEntity::getAuthority).collect(Collectors.toSet());
+
+        List<UserAuthorityEntity> willDelete = new ArrayList<>();
+        List<UserAuthorityEntity> willAdd = new ArrayList<>();
+
+        for (UserAuthorityEntity userAuthorityEntity : existsUserAuthorityEntities) {
+            if (!newAuthorities.contains(userAuthorityEntity.getAuthority())) {
+                willDelete.add(userAuthorityEntity);
+            }
+        }
+
+        for (UserAuthorityEntity userAuthorityEntity : newUserAuthorityEntities) {
+            if (!existsAuthorities.contains(userAuthorityEntity.getAuthority())) {
+                willAdd.add(userAuthorityEntity);
+            }
+        }
+
+        if (!CollectionUtils.isEmpty(willDelete)) {
+            this.userAuthorityRepository.deleteAllByIdInBatch(willDelete.stream().map(UserAuthorityEntity::getId).collect(Collectors.toSet()));
+        }
+        if (!CollectionUtils.isEmpty(willAdd)) {
+            this.userAuthorityRepository.saveAll(willAdd);
+        }
+    }
+
+    private void syncUserTags(String userId, Collection<Tag> tags) {
+        List<UserTagEntity> newUserTagEntities = this.toUserTagEntities(userId, tags);
+        Set<String> newTagKeys = newUserTagEntities.stream().map(UserTagEntity::getTagKey).collect(Collectors.toSet());
+
+        List<UserTagEntity> existsUserTagEntities = this.userDao.queryUserTagEntitiesByUserId(userId);
+        Map<String /*tagKey*/, UserTagEntity> existsTags = existsUserTagEntities.stream()
+                .collect(Collectors.toMap(UserTagEntity::getTagKey, Function.identity()));
+
+        List<UserTagEntity> willDelete = new ArrayList<>();
+        List<UserTagEntity> willAdd = new ArrayList<>();
+        List<UserTagEntity> willUpdate = new ArrayList<>();
+
+        for (UserTagEntity existsUserTagEntity : existsUserTagEntities) {
+            if (!newTagKeys.contains(existsUserTagEntity.getTagKey())) {
+                willDelete.add(existsUserTagEntity);
+            }
+        }
+
+        for (UserTagEntity newUserTagEntity : newUserTagEntities) {
+            UserTagEntity existsUserTagEntity;
+            if ((existsUserTagEntity = existsTags.get(newUserTagEntity.getTagKey())) == null) {
+                willAdd.add(newUserTagEntity);
+            } else if (!Objects.equals(existsUserTagEntity.getTagValue(), newUserTagEntity.getTagValue())) {
+                existsUserTagEntity.setTagValue(newUserTagEntity.getTagValue());
+                willUpdate.add(existsUserTagEntity);
+            }
+        }
+
+        if (!CollectionUtils.isEmpty(willDelete)) {
+            this.userTagRepository.deleteAllByIdInBatch(willDelete.stream().map(UserTagEntity::getId).collect(Collectors.toSet()));
+        }
+        if (!CollectionUtils.isEmpty(willAdd)) {
+            this.userTagRepository.saveAll(willAdd);
+        }
+        if (!CollectionUtils.isEmpty(willUpdate)) {
+            this.userTagRepository.saveAll(willUpdate);
+        }
+    }
+
     private List<UserAuthorityEntity> getUserAuthorityEntities(User user) {
-        return Optional.ofNullable(user.getAuthorities()).orElse(Collections.emptyList())
+        return this.toUserAuthorityEntities(user.getUserId(), user.getAuthorities());
+    }
+
+    private List<UserAuthorityEntity> toUserAuthorityEntities(String userId, Collection<Authority> authorities) {
+        return Optional.ofNullable(authorities).orElse(Collections.emptyList())
                 .stream()
                 .map(Authority::getAuthority)
                 .map(authority -> {
@@ -275,7 +334,7 @@ public class UserService implements EulerUserService {
                         throw new EulerAuthorityNotFountException("Authority '" + authority + "' not found");
                     }
                     UserAuthorityEntity userAuthorityEntity = new UserAuthorityEntity();
-                    userAuthorityEntity.setUserId(user.getUserId());
+                    userAuthorityEntity.setUserId(userId);
                     userAuthorityEntity.setAuthority(authority);
                     return userAuthorityEntity;
                 })
@@ -283,11 +342,15 @@ public class UserService implements EulerUserService {
     }
 
     private List<UserTagEntity> getUserTagEntities(User user) {
-        return Optional.ofNullable(user.getTags()).orElse(Collections.emptyList())
+        return this.toUserTagEntities(user.getUserId(), user.getTags());
+    }
+
+    private List<UserTagEntity> toUserTagEntities(String userId, Collection<Tag> tags) {
+        return Optional.ofNullable(tags).orElse(Collections.emptyList())
                 .stream()
                 .map(tag -> {
                     UserTagEntity userTagEntity = new UserTagEntity();
-                    userTagEntity.setUserId(user.getUserId());
+                    userTagEntity.setUserId(userId);
                     userTagEntity.setTagKey(tag.key());
                     userTagEntity.setTagValue(tag.value());
                     return userTagEntity;

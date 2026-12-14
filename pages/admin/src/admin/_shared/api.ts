@@ -56,6 +56,28 @@ export async function apiPut<T = any>(url: string, body: unknown): Promise<T | n
 }
 
 /**
+ * Perform a JSON PATCH request with CSRF protection.
+ */
+export async function apiPatch<T = any>(url: string, body: unknown): Promise<T | null> {
+    const csrf = await fetchCsrf();
+    const res = await fetch(url, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            [csrf.headerName]: csrf.token,
+        },
+        body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+        throw new Error((await res.text()) || `HTTP ${res.status}`);
+    }
+    if (res.status === 204) return null;
+    const contentLength = res.headers.get('Content-Length');
+    if (contentLength === '0') return null;
+    return res.json() as Promise<T>;
+}
+
+/**
  * Perform a DELETE request with CSRF protection.
  */
 export async function apiDelete<T = any>(url: string): Promise<T | null> {

@@ -17,7 +17,7 @@ import {
     fmtDateTime,
     type InfoFieldDescriptor,
 } from '@euler-ui/console-kit';
-import {apiGet, apiPut, apiDelete, extractApiError} from './_shared/api';
+import {apiGet, apiPatch, apiDelete, extractApiError} from './_shared/api';
 
 /** A granted role/authority on a user. */
 interface Authority {
@@ -39,7 +39,7 @@ interface Identity {
     familyName?: string;
 }
 
-/** The user basic-info projection returned by the list endpoint. */
+/** The user basic-info projection returned by the user endpoint. */
 interface UserRow {
     userId: string;
     username: string;
@@ -71,9 +71,8 @@ const UserDetail = () => {
 
     // Load user basic info
     const loadUser = useCallback(() => {
-        apiGet<UserRow[]>(`/admin/api/users?offset=0&limit=100`).then(users => {
-            const found = (users || []).find(u => u.userId === userId);
-            if (found) setUser(found);
+        apiGet<UserRow>(`/admin/api/users/${encodeURIComponent(userId)}`).then(data => {
+            setUser(data);
             setUserLoading(false);
         }).catch(() => setUserLoading(false));
     }, [userId]);
@@ -132,13 +131,16 @@ const UserDetail = () => {
         }
         const updated = [...currentAuthorities, newAuthority];
         try {
-            await apiPut(`/admin/api/users/${encodeURIComponent(userId)}`, {
-                ...user,
+            const updatedUser = await apiPatch<UserRow>(`/admin/api/users/${encodeURIComponent(userId)}`, {
                 authorities: updated.map(a => ({authority: a})),
             });
             setAddAuthorityOpen(false);
             setNewAuthority(null);
-            loadUser();
+            if (updatedUser) {
+                setUser(updatedUser);
+            } else {
+                loadUser();
+            }
         } catch (err) {
             message.error(extractApiError(err));
         }
@@ -150,11 +152,14 @@ const UserDetail = () => {
             .map(a => a.authority)
             .filter(a => a !== authority);
         try {
-            await apiPut(`/admin/api/users/${encodeURIComponent(userId)}`, {
-                ...user,
+            const updatedUser = await apiPatch<UserRow>(`/admin/api/users/${encodeURIComponent(userId)}`, {
                 authorities: updated.map(a => ({authority: a})),
             });
-            loadUser();
+            if (updatedUser) {
+                setUser(updatedUser);
+            } else {
+                loadUser();
+            }
         } catch (err) {
             message.error(extractApiError(err));
         }
@@ -355,9 +360,8 @@ const UserDetail = () => {
     if (userLoading) {
         return <Typography.Text>{t('common.loading')}</Typography.Text>;
     }
-    // Loaded but absent: `loadUser` scans the list endpoint, so a user
-    // outside the fetched window (or a failed request — apiGet resolves
-    // null on non-2xx) lands here. antd's Empty carries a locale-aware
+    // Loaded but absent: user was not found (or the request failed —
+    // apiGet resolves null on non-2xx). antd's Empty carries a locale-aware
     // "no data" caption, so this needs no dedicated copy.
     if (!user) {
         return <Empty/>;
