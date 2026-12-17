@@ -25,7 +25,7 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>The data-encryption stack that used to live here (the {@code KeyRepository}
  * and {@code DataCipher} beans) now ships with the framework under the
- * {@code euler.data.jpa.encryption} auto-configuration, because a single
+ * {@code euler.security.crypto} auto-configuration, because a single
  * {@code DataCipher} instance governs every
  * {@code AbstractEncryptedAttributeConverter} in the application — not just
  * {@code JwkAttributeConverter}. This class is therefore reduced to JWK
