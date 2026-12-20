@@ -20,20 +20,41 @@ export async function fetchCsrf(): Promise<CsrfToken> {
     return res.json() as Promise<CsrfToken>;
 }
 
+async function throwIfNotOk(res: Response): Promise<void> {
+    if (!res.ok) {
+        throw new Error((await res.text()) || `HTTP ${res.status}`);
+    }
+}
+
+async function parseJsonOrNull<T>(res: Response): Promise<T | null> {
+    if (res.status === 204) return null;
+    const contentLength = res.headers.get('Content-Length');
+    if (contentLength === '0') return null;
+    const text = await res.text();
+    if (!text) return null;
+    return JSON.parse(text) as T;
+}
+
 /**
  * Perform a JSON POST request with CSRF protection.
  */
-export async function apiPost<T = any>(url: string, body: unknown): Promise<T> {
+export async function apiPost<T = any>(url: string, body?: unknown): Promise<T> {
     const csrf = await fetchCsrf();
-    const res = await fetch(url, {
+    const headers: Record<string, string> = {
+        Accept: 'application/json',
+        [csrf.headerName]: csrf.token,
+    };
+    const init: RequestInit = {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            [csrf.headerName]: csrf.token,
-        },
-        body: JSON.stringify(body),
-    });
-    return res.json() as Promise<T>;
+        headers,
+    };
+    if (body !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(body);
+    }
+    const res = await fetch(url, init);
+    await throwIfNotOk(res);
+    return (await parseJsonOrNull<T>(res)) as T;
 }
 
 /**
@@ -44,15 +65,14 @@ export async function apiPut<T = any>(url: string, body: unknown): Promise<T | n
     const res = await fetch(url, {
         method: 'PUT',
         headers: {
+            Accept: 'application/json',
             'Content-Type': 'application/json',
             [csrf.headerName]: csrf.token,
         },
         body: JSON.stringify(body),
     });
-    if (res.status === 204) return null;
-    const contentLength = res.headers.get('Content-Length');
-    if (contentLength === '0') return null;
-    return res.json() as Promise<T>;
+    await throwIfNotOk(res);
+    return parseJsonOrNull<T>(res);
 }
 
 /**
@@ -63,18 +83,14 @@ export async function apiPatch<T = any>(url: string, body: unknown): Promise<T |
     const res = await fetch(url, {
         method: 'PATCH',
         headers: {
+            Accept: 'application/json',
             'Content-Type': 'application/json',
             [csrf.headerName]: csrf.token,
         },
         body: JSON.stringify(body),
     });
-    if (!res.ok) {
-        throw new Error((await res.text()) || `HTTP ${res.status}`);
-    }
-    if (res.status === 204) return null;
-    const contentLength = res.headers.get('Content-Length');
-    if (contentLength === '0') return null;
-    return res.json() as Promise<T>;
+    await throwIfNotOk(res);
+    return parseJsonOrNull<T>(res);
 }
 
 /**
@@ -85,13 +101,12 @@ export async function apiDelete<T = any>(url: string): Promise<T | null> {
     const res = await fetch(url, {
         method: 'DELETE',
         headers: {
+            Accept: 'application/json',
             [csrf.headerName]: csrf.token,
         },
     });
-    if (res.status === 204) return null;
-    const contentLength = res.headers.get('Content-Length');
-    if (contentLength === '0') return null;
-    return res.json() as Promise<T>;
+    await throwIfNotOk(res);
+    return parseJsonOrNull<T>(res);
 }
 
 /**
@@ -107,10 +122,27 @@ export async function apiGet<T = any>(url: string): Promise<T | null> {
 
 /**
  * Extract a human-readable message from an error surfaced by the fetch
- * helpers above. Consumed by the shared table scaffold to report inline
- * edit failures through antd's message API.
+ * helpers above (unwrapping Spring Boot's JSON error body when present).
  */
 export function extractApiError(err: unknown): string {
-    if (err instanceof Error) return err.message;
-    return String(err);
+    const raw = err instanceof Error ? err.message : String(err);
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        try {
+            const parsed = JSON.parse(trimmed) as {
+                message?: unknown;
+                error?: unknown;
+                status?: unknown;
+            };
+            if (typeof parsed.message === 'string' && parsed.message.trim().length > 0) {
+                return parsed.message;
+            }
+            if (typeof parsed.error === 'string' && parsed.error.trim().length > 0) {
+                return parsed.status ? `${parsed.error} (${parsed.status})` : parsed.error;
+            }
+        } catch {
+            // ignore JSON parse failures and return raw string
+        }
+    }
+    return raw;
 }

@@ -7,7 +7,8 @@
     "oauth2": "OAuth2",
     "oauth2_client": "客户端",
     "oauth2_jwk": "JWKs",
-    "settings": "系统设置"
+    "settings": "系统设置",
+    "crypto_keys": "加密密钥"
   },
   "header": {
     "console": "管理控制台",
@@ -163,6 +164,81 @@
         "givenName": "名",
         "familyName": "姓"
       }
+    }
+  },
+  "cryptoKey": {
+    "unavailable": {
+      "title": "持久密钥管理未启用",
+      "description": "当前服务未挂载持久化 KeyManageService（默认明文/内存模式），如需在线管理数据加密密钥，请配置 euler.security.crypto.storage=jdbc。"
+    },
+    "action": {
+      "create": "生成密钥",
+      "rewrap": "重包装密钥 (KEK)",
+      "rewrapConfirm": "执行重包装",
+      "setPrimary": "设为主密钥",
+      "enable": "启用",
+      "disable": "禁用",
+      "delete": "删除"
+    },
+    "filter": {
+      "alg": "算法",
+      "algPlaceholder": "全部算法",
+      "status": "状态",
+      "statusPlaceholder": "全部状态",
+      "kid": "密钥 ID",
+      "kidPlaceholder": "按 kid 搜索"
+    },
+    "column": {
+      "kid": "密钥 ID (kid)",
+      "alg": "加密算法",
+      "role": "角色",
+      "status": "状态",
+      "action": "操作"
+    },
+    "role": {
+      "primary": "主密钥",
+      "secondary": "普通密钥"
+    },
+    "status": {
+      "ACTIVE": "启用",
+      "DISABLED": "已禁用"
+    },
+    "modal": {
+      "create": "生成数据加密密钥",
+      "set-primary": "设为主密钥",
+      "enable": "启用密钥",
+      "disable": "禁用密钥",
+      "delete": "删除密钥",
+      "rewrap": "重包装持久化密钥 (KEK)"
+    },
+    "form": {
+      "alg": "内容加密算法 (JWA)",
+      "algRequired": "请选择加密算法",
+      "kid": "密钥 ID (可选)",
+      "kidPlaceholder": "留空将自动生成随机 UUID",
+      "kidHelp": "密钥 ID 跨所有算法全局唯一；密钥材料由服务端安全随机生成，永不对外返回明文字节。",
+      "kidMaxLength": "密钥 ID 长度不能超过 128 个字符",
+      "kidInvalid": "密钥 ID 不能包含空白字符、斜杠 '/' 或控制字符",
+      "primary": "直接设为主密钥",
+      "primaryHelp": "当前算法尚无主密钥；开启后该密钥将直接作为新数据加密写入使用的主密钥。",
+      "primaryConflictHint": "算法 <code>{{alg}}</code> 已存在主密钥 <code>{{kid}}</code>。新密钥将先以普通启用态创建，创建后可在列表中显式将其设为主密钥完成轮换。"
+    },
+    "confirm": {
+      "set-primary": "确认将密钥 <code>{{kid}}</code> 设为算法 <code>{{alg}}</code> 的主密钥？后续新数据写入将切换至该密钥加密，原主密钥会保留为启用状态以继续解密存量密文。",
+      "enable": "确认重新启用密钥 <code>{{kid}}</code>？启用后使用该密钥加密的存量数据将恢复正常解密。",
+      "disable": "确认禁用密钥 <code>{{kid}}</code>？禁用期间，任何由该密钥加密的存量密文将无法被解密（后续可随时重新启用）。",
+      "delete": "确认永久删除密钥 <code>{{kid}}</code>（算法 <code>{{alg}}</code>）？",
+      "deleteWarning": "高危操作：物理删除密钥后，任何仍由该密钥加密的存量密文将永久无法解密且不可恢复，请务必确认所有关联数据已完成重加密或清理！",
+      "rewrap": "将使用当前配置的主 Master Key (KEK) 重新包装数据库中所有尚未由其保护的数据加密密钥 (DEK)，不会改变任何 DEK 的密钥材料、kid、状态或主密钥标记。适用于 KEK 轮换后安全下线旧 KEK 文件。"
+    },
+    "toast": {
+      "created": "已生成密钥 {{kid}}",
+      "promotedPrimary": "已将 {{kid}} 设为 {{alg}} 的主密钥",
+      "enabled": "已启用密钥 {{kid}}",
+      "disabled": "已禁用密钥 {{kid}}",
+      "deleted": "已删除密钥 {{kid}}",
+      "rewrapped": "已使用当前主 KEK 重新包装 {{count}} 个密钥",
+      "rewrapNoop": "所有持久化密钥均已由当前主 KEK 保护，无需重包装"
     }
   }
 }

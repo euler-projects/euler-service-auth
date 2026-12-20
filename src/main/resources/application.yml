@@ -160,6 +160,8 @@ euler:
             # offered login methods when its shell is statically deployed;
             # the framework default keeps the discovery endpoint off.
             enabled: true
+        crypto:
+          enabled: true
     login-method:
       password:
         password:

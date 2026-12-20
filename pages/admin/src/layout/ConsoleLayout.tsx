@@ -44,7 +44,14 @@ const buildMenuItems = (t: TFunction): MenuItem[] => [
             { key: '/oauth2/jwks', icon: KeyRound, label: t('nav.oauth2_jwk'), to: '/oauth2/jwks' },
         ],
     },
-    { key: '/settings', icon: Settings, label: t('nav.settings'), to: '/settings' },
+    {
+        key: 'settings',
+        icon: Settings,
+        label: t('nav.settings'),
+        children: [
+            { key: '/settings/crypto-keys', icon: KeyRound, label: t('nav.crypto_keys'), to: '/settings/crypto-keys' },
+        ],
+    },
 ];
 
 /**

@@ -23,6 +23,7 @@ import ConsoleLayout from './layout/ConsoleLayout';
 import User from './admin/User';
 import UserDetail from './admin/UserDetail';
 import OAuth2Client from './admin/OAuth2Client';
+import CryptoKeys from './admin/CryptoKeys';
 
 export const router = createBrowserRouter(
   [
@@ -60,6 +61,15 @@ export const router = createBrowserRouter(
               path: 'oauth2/clients',
               element: <OAuth2Client />,
               handle: { title: 'nav.oauth2_client' },
+            },
+            {
+              path: 'settings',
+              element: <Navigate to="crypto-keys" replace />,
+            },
+            {
+              path: 'settings/crypto-keys',
+              element: <CryptoKeys />,
+              handle: { title: 'nav.crypto_keys' },
             },
           ],
         },

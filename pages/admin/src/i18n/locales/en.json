@@ -7,7 +7,8 @@
     "oauth2": "OAuth2",
     "oauth2_client": "Clients",
     "oauth2_jwk": "JWKs",
-    "settings": "Settings"
+    "settings": "Settings",
+    "crypto_keys": "Encryption Keys"
   },
   "header": {
     "console": "Admin Console",
@@ -163,6 +164,81 @@
         "givenName": "Given Name",
         "familyName": "Family Name"
       }
+    }
+  },
+  "cryptoKey": {
+    "unavailable": {
+      "title": "Persistent Key Management Not Enabled",
+      "description": "No persistent KeyManageService is active on this server (running in default plaintext / in-memory mode). Configure euler.security.crypto.storage=jdbc to manage encryption keys online."
+    },
+    "action": {
+      "create": "Generate key",
+      "rewrap": "Re-wrap keys (KEK)",
+      "rewrapConfirm": "Re-wrap now",
+      "setPrimary": "Set primary",
+      "enable": "Enable",
+      "disable": "Disable",
+      "delete": "Delete"
+    },
+    "filter": {
+      "alg": "Algorithm",
+      "algPlaceholder": "All algorithms",
+      "status": "Status",
+      "statusPlaceholder": "All statuses",
+      "kid": "Key ID",
+      "kidPlaceholder": "Search by kid"
+    },
+    "column": {
+      "kid": "Key ID (kid)",
+      "alg": "Algorithm",
+      "role": "Role",
+      "status": "Status",
+      "action": "Actions"
+    },
+    "role": {
+      "primary": "Primary",
+      "secondary": "Secondary"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "DISABLED": "Disabled"
+    },
+    "modal": {
+      "create": "Generate Data Encryption Key",
+      "set-primary": "Promote to Primary Key",
+      "enable": "Enable Key",
+      "disable": "Disable Key",
+      "delete": "Delete Key",
+      "rewrap": "Re-wrap Persisted Keys (KEK)"
+    },
+    "form": {
+      "alg": "Content Encryption Algorithm (JWA)",
+      "algRequired": "Please select an algorithm",
+      "kid": "Key ID (optional)",
+      "kidPlaceholder": "Leave blank to auto-generate a random UUID",
+      "kidHelp": "Key IDs are globally unique across all algorithms. Secret key material is minted server-side and never exposed.",
+      "kidMaxLength": "Key ID must not exceed 128 characters",
+      "kidInvalid": "Key ID must not contain whitespace, '/', or control characters",
+      "primary": "Set as primary key",
+      "primaryHelp": "No primary key exists for this algorithm yet; enabling this makes the new key the active write key immediately.",
+      "primaryConflictHint": "Algorithm <code>{{alg}}</code> already has primary key <code>{{kid}}</code>. The new key will be created as an active secondary key; promote it explicitly from the list to rotate."
+    },
+    "confirm": {
+      "set-primary": "Promote key <code>{{kid}}</code> to primary for algorithm <code>{{alg}}</code>? New encryption writes will use this key while the previous primary key stays active to decrypt existing ciphertexts.",
+      "enable": "Re-enable key <code>{{kid}}</code>? Existing ciphertexts encrypted with this key will become decryptable again.",
+      "disable": "Disable key <code>{{kid}}</code>? While disabled, existing ciphertexts encrypted with this key cannot be decrypted (you can re-enable it later).",
+      "delete": "Permanently delete key <code>{{kid}}</code> (algorithm <code>{{alg}}</code>)?",
+      "deleteWarning": "High risk: permanently deleting a key renders any remaining ciphertexts encrypted under this kid irreversibly unrecoverable!",
+      "rewrap": "Re-wraps all persisted data-encryption keys (DEKs) that are not yet protected by the current primary Master Key (KEK), without changing any DEK material, kid, status, or primary flag. Use this after rolling out a new KEK before retiring old KEK files."
+    },
+    "toast": {
+      "created": "Generated key {{kid}}",
+      "promotedPrimary": "Promoted {{kid}} to primary for {{alg}}",
+      "enabled": "Enabled key {{kid}}",
+      "disabled": "Disabled key {{kid}}",
+      "deleted": "Deleted key {{kid}}",
+      "rewrapped": "Re-wrapped {{count}} key(s) under current primary KEK",
+      "rewrapNoop": "All persisted keys are already wrapped under the current primary KEK"
     }
   }
 }
