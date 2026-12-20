@@ -8,7 +8,6 @@ import {
     Modal,
     Select,
     Space,
-    Switch,
     Typography,
 } from 'antd';
 import type { TablePaginationConfig, TableProps } from 'antd';
@@ -27,15 +26,14 @@ import type { RowAction } from '@euler-ui/console-kit/table';
 
 import { apiDelete, apiPatch, apiPost, extractApiError } from './_shared/api';
 
-const CRYPTO_KEYS_API = '/admin/api/crypto/keys';
+export const CRYPTO_KEYS_API = '/admin/api/crypto/keys';
 
-const ALG_COLUMN_WIDTH = 180;
-const ROLE_COLUMN_WIDTH = 150;
-const STATUS_COLUMN_WIDTH = 140;
+const ALG_COLUMN_WIDTH = 200;
+const STATUS_COLUMN_WIDTH = 150;
 
-const DEFAULT_ALGORITHM = 'A256GCM';
+export const DEFAULT_ALGORITHM = 'A256GCM';
 
-const SUPPORTED_ALGORITHMS = [
+export const SUPPORTED_ALGORITHMS = [
     'A256GCM',
     'A192GCM',
     'A128GCM',
@@ -46,12 +44,11 @@ const SUPPORTED_ALGORITHMS = [
 
 export type KeyStatus = 'ACTIVE' | 'DISABLED';
 
-/** DTO returned by `/admin/api/crypto/keys` (`CryptoKey`). */
+/** DTO returned by `/admin/api/crypto/keys` (`CryptoKey`), decoupled from encryption policies. */
 export interface CryptoKeyRow {
     kid: string;
     alg: string;
     status: KeyStatus;
-    primary: boolean;
 }
 
 interface CryptoKeyRewrapView {
@@ -61,7 +58,6 @@ interface CryptoKeyRewrapView {
 interface CreateKeyFormValues {
     alg: string;
     kid?: string;
-    primary?: boolean;
 }
 
 interface AppliedFilter {
@@ -70,7 +66,7 @@ interface AppliedFilter {
     kid?: string;
 }
 
-type ConfirmActionType = 'set-primary' | 'enable' | 'disable' | 'delete';
+type ConfirmActionType = 'enable' | 'disable' | 'delete';
 
 interface ConfirmState {
     type: ConfirmActionType;
@@ -92,7 +88,6 @@ const CryptoKeys = () => {
         pageSize: 10,
     });
 
-    // --- Modals & submitting states ---
     const [createForm] = Form.useForm<CreateKeyFormValues>();
     const [createOpen, setCreateOpen] = useState(false);
     const [createSubmitting, setCreateSubmitting] = useState(false);
@@ -102,20 +97,6 @@ const CryptoKeys = () => {
 
     const [rewrapOpen, setRewrapOpen] = useState(false);
     const [rewrapSubmitting, setRewrapSubmitting] = useState(false);
-
-    const selectedAlg = Form.useWatch('alg', createForm) ?? DEFAULT_ALGORITHM;
-
-    const existingPrimaryByAlg = useMemo(() => {
-        const map = new Map<string, CryptoKeyRow>();
-        for (const item of allKeys) {
-            if (item.primary) {
-                map.set(item.alg.toUpperCase(), item);
-            }
-        }
-        return map;
-    }, [allKeys]);
-
-    const existingPrimaryForSelectedAlg = existingPrimaryByAlg.get(selectedAlg.toUpperCase());
 
     const fetchKeys = useCallback(
         async (algFilter?: string) => {
@@ -181,26 +162,19 @@ const CryptoKeys = () => {
     const actionColumnWidth = useMemo(
         () =>
             computeActionsColumnWidth(
-                [t('cryptoKey.action.setPrimary'), toggleMeasureLabel, t('cryptoKey.action.delete')],
+                [toggleMeasureLabel, t('cryptoKey.action.delete')],
                 ACTION_COLUMN_WIDTH,
             ),
         [t, toggleMeasureLabel],
     );
 
     const openCreateModal = () => {
-        const defaultHasPrimary = existingPrimaryByAlg.has(DEFAULT_ALGORITHM);
         createForm.resetFields();
         createForm.setFieldsValue({
             alg: DEFAULT_ALGORITHM,
             kid: '',
-            primary: !defaultHasPrimary,
         });
         setCreateOpen(true);
-    };
-
-    const handleAlgChangeInModal = (nextAlg: string) => {
-        const hasPrimary = existingPrimaryByAlg.has(nextAlg.toUpperCase());
-        createForm.setFieldValue('primary', !hasPrimary);
     };
 
     const handleCreateSubmit = async (values: CreateKeyFormValues) => {
@@ -209,7 +183,6 @@ const CryptoKeys = () => {
             const trimmedKid = values.kid?.trim();
             const payload: Record<string, unknown> = {
                 alg: values.alg,
-                primary: existingPrimaryForSelectedAlg ? false : Boolean(values.primary),
             };
             if (trimmedKid) {
                 payload.kid = trimmedKid;
@@ -232,12 +205,7 @@ const CryptoKeys = () => {
         const encodedKid = encodeURIComponent(record.kid);
         setConfirmSubmitting(true);
         try {
-            if (type === 'set-primary') {
-                await apiPatch<CryptoKeyRow>(`${CRYPTO_KEYS_API}/${encodedKid}`, { primary: true });
-                message.success(
-                    t('cryptoKey.toast.promotedPrimary', { kid: record.kid, alg: record.alg }),
-                );
-            } else if (type === 'enable' || type === 'disable') {
+            if (type === 'enable' || type === 'disable') {
                 const nextStatus: KeyStatus = type === 'enable' ? 'ACTIVE' : 'DISABLED';
                 await apiPatch<CryptoKeyRow>(`${CRYPTO_KEYS_API}/${encodedKid}`, {
                     status: nextStatus,
@@ -284,7 +252,6 @@ const CryptoKeys = () => {
             {
                 title: t('cryptoKey.column.kid'),
                 dataIndex: 'kid',
-                // Single flexible column absorbing leftover space on wide screens.
                 render: (kid: string) => (
                     <CopyableCell
                         mono
@@ -301,28 +268,6 @@ const CryptoKeys = () => {
                     <OverflowTags
                         items={[{ key: alg, label: alg, color: 'blue' }]}
                         columnWidth={ALG_COLUMN_WIDTH}
-                    />
-                ),
-            },
-            {
-                title: t('cryptoKey.column.role'),
-                dataIndex: 'primary',
-                width: ROLE_COLUMN_WIDTH,
-                render: (primary: boolean) => (
-                    <OverflowTags
-                        items={[
-                            primary
-                                ? {
-                                      key: 'primary',
-                                      label: t('cryptoKey.role.primary'),
-                                      color: 'gold',
-                                  }
-                                : {
-                                      key: 'secondary',
-                                      label: t('cryptoKey.role.secondary'),
-                                  },
-                        ]}
-                        columnWidth={ROLE_COLUMN_WIDTH}
                     />
                 ),
             },
@@ -357,17 +302,10 @@ const CryptoKeys = () => {
                     const isActive = record.status === 'ACTIVE';
                     const actions: RowAction[] = [
                         {
-                            key: 'setPrimary',
-                            label: t('cryptoKey.action.setPrimary'),
-                            disabled: record.primary || !isActive,
-                            onClick: () => setConfirmState({ type: 'set-primary', record }),
-                        },
-                        {
                             key: 'toggle',
                             label: isActive
                                 ? t('cryptoKey.action.disable')
                                 : t('cryptoKey.action.enable'),
-                            disabled: record.primary,
                             onClick: () =>
                                 setConfirmState({
                                     type: isActive ? 'disable' : 'enable',
@@ -378,7 +316,6 @@ const CryptoKeys = () => {
                             key: 'delete',
                             label: t('cryptoKey.action.delete'),
                             danger: true,
-                            disabled: record.primary,
                             onClick: () => setConfirmState({ type: 'delete', record }),
                         },
                     ];
@@ -486,7 +423,7 @@ const CryptoKeys = () => {
                 flexFloor={260}
             />
 
-            {/* Generate new server-minted DEK modal */}
+            {/* Generate new server-minted key modal */}
             <Modal
                 title={t('cryptoKey.modal.create')}
                 open={createOpen}
@@ -504,7 +441,7 @@ const CryptoKeys = () => {
                     form={createForm}
                     layout="vertical"
                     onFinish={(vals) => void handleCreateSubmit(vals)}
-                    initialValues={{ alg: DEFAULT_ALGORITHM, primary: false }}
+                    initialValues={{ alg: DEFAULT_ALGORITHM }}
                 >
                     <Form.Item
                         name="alg"
@@ -516,7 +453,6 @@ const CryptoKeys = () => {
                                 label: alg,
                                 value: alg,
                             }))}
-                            onChange={handleAlgChangeInModal}
                         />
                     </Form.Item>
 
@@ -544,28 +480,6 @@ const CryptoKeys = () => {
                             maxLength={128}
                             placeholder={t('cryptoKey.form.kidPlaceholder')}
                         />
-                    </Form.Item>
-
-                    <Form.Item
-                        name="primary"
-                        label={t('cryptoKey.form.primary')}
-                        valuePropName="checked"
-                        extra={
-                            existingPrimaryForSelectedAlg ? (
-                                <Trans
-                                    i18nKey="cryptoKey.form.primaryConflictHint"
-                                    values={{
-                                        alg: selectedAlg,
-                                        kid: existingPrimaryForSelectedAlg.kid,
-                                    }}
-                                    components={{ code: <code /> }}
-                                />
-                            ) : (
-                                t('cryptoKey.form.primaryHelp')
-                            )
-                        }
-                    >
-                        <Switch disabled={Boolean(existingPrimaryForSelectedAlg)} />
                     </Form.Item>
                 </Form>
             </Modal>

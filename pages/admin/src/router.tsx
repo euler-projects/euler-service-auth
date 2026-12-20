@@ -24,6 +24,7 @@ import User from './admin/User';
 import UserDetail from './admin/UserDetail';
 import OAuth2Client from './admin/OAuth2Client';
 import CryptoKeys from './admin/CryptoKeys';
+import DataEncryption from './admin/DataEncryption';
 
 export const router = createBrowserRouter(
   [
@@ -70,6 +71,11 @@ export const router = createBrowserRouter(
               path: 'settings/crypto-keys',
               element: <CryptoKeys />,
               handle: { title: 'nav.crypto_keys' },
+            },
+            {
+              path: 'settings/data-encryption',
+              element: <DataEncryption />,
+              handle: { title: 'nav.data_encryption' },
             },
           ],
         },

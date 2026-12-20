@@ -110,6 +110,10 @@
         </dependency>
         <dependency>
             <groupId>org.eulerframework</groupId>
+            <artifactId>euler-setting</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.eulerframework</groupId>
             <artifactId>euler-security-crypto</artifactId>
         </dependency>
 
