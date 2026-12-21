@@ -21,15 +21,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * JWK-specific bean wiring for the JPA-backed JWK store.
+ * JWK-specific bean wiring for the authorization server admin endpoints.
  *
- * <p>The data-encryption stack that used to live here (the {@code KeyRepository}
- * and {@code DataCipher} beans) now ships with the framework under the
- * {@code euler.security.crypto} auto-configuration, because a single
- * {@code DataCipher} instance governs every
- * {@code AbstractEncryptedAttributeConverter} in the application — not just
- * {@code JwkAttributeConverter}. This class is therefore reduced to JWK
- * concerns proper.
+ * <p>Persistent JWK storage ({@code JdbcJwkManageService}) is now auto-configured
+ * by the framework when {@code euler.security.oauth2.authorizationserver.jwk.storage=jdbc}.
+ * This configuration only contributes the server-side {@link JwkGenerator}.
  */
 @Configuration(proxyBeanMethods = false)
 public class JwkManageServiceConfiguration {

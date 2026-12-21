@@ -16,6 +16,9 @@
 package org.eulerframework.uc.oauth2.controller.admin;
 
 import com.nimbusds.jose.jwk.JWK;
+import org.eulerframework.security.crypto.KeyAlreadyExistsException;
+import org.eulerframework.security.crypto.KeyNotFoundException;
+import org.eulerframework.security.jwk.DefaultManagedJwk;
 import org.eulerframework.security.jwk.JwkEntry;
 import org.eulerframework.security.jwk.JwkManageService;
 import org.eulerframework.security.jwk.JwkStatus;
@@ -23,10 +26,9 @@ import org.eulerframework.security.jwk.ManagedJwk;
 import org.eulerframework.uc.oauth2.model.JwkKeyCreateRequest;
 import org.eulerframework.uc.oauth2.model.JwkKeyPatchRequest;
 import org.eulerframework.uc.oauth2.model.JwkKeyView;
-import org.eulerframework.uc.oauth2.model.JwkModel;
 import org.eulerframework.uc.oauth2.service.jwk.keygen.JwkGenerator;
 import org.eulerframework.web.core.exception.web.api.ResourceNotFoundException;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -39,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,16 +49,18 @@ import java.util.List;
 
 /**
  * Administrative REST API for managing the OAuth2 authorization server JWK set.
- * It is only wired when a {@link JwkManageService} bean is present, which is
- * what ties the lifecycle of these endpoints to the {@code persistent-jwk-source}
- * profile.
+ * Activated when {@code euler.security.oauth2.authorizationserver.jwk.storage=jdbc},
+ * backed by the framework-provided {@link JwkManageService}.
  * <p>
  * All endpoints require either the {@code root} or {@code admin} authority.
  */
 @RestController
 @RequestMapping("admin/api/oauth2/jwks")
 @PreAuthorize("hasAnyAuthority('root', 'admin')")
-@ConditionalOnBean(JwkManageService.class)
+@ConditionalOnProperty(
+        prefix = "euler.security.oauth2.authorizationserver.jwk",
+        name = "storage",
+        havingValue = "jdbc")
 public class AdminOAuth2JwksController {
 
     private final JwkManageService jwkManageService;
@@ -78,9 +83,14 @@ public class AdminOAuth2JwksController {
     public ResponseEntity<JwkKeyView> createKey(@RequestBody JwkKeyCreateRequest request) {
         JWK jwk = this.jwkGenerator.generate(request.toSpec());
         JwkEntry entry = new JwkEntry(jwk, JwkStatus.PENDING);
-        ManagedJwk created = this.jwkManageService.createJwk(entry);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(JwkKeyView.from(created));
+        try {
+            ManagedJwk created = this.jwkManageService.createJwk(entry);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(JwkKeyView.from(created));
+        }
+        catch (KeyAlreadyExistsException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, ex.getMessage(), ex);
+        }
     }
 
     /**
@@ -123,10 +133,15 @@ public class AdminOAuth2JwksController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void patchKey(@PathVariable String kid,
                          @RequestBody JwkKeyPatchRequest request) {
-        JwkModel patching = new JwkModel();
+        DefaultManagedJwk patching = new DefaultManagedJwk();
         patching.setKid(kid);
         patching.setStatus(request.status());
-        this.jwkManageService.patchJwk(patching);
+        try {
+            this.jwkManageService.patchJwk(patching);
+        }
+        catch (KeyNotFoundException ex) {
+            throw new ResourceNotFoundException("Key not found");
+        }
     }
 
     /**
@@ -137,6 +152,11 @@ public class AdminOAuth2JwksController {
     @DeleteMapping("/{kid}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteKey(@PathVariable String kid) {
-        this.jwkManageService.deleteJwk(kid);
+        try {
+            this.jwkManageService.deleteJwk(kid);
+        }
+        catch (KeyNotFoundException ex) {
+            throw new ResourceNotFoundException("Key not found");
+        }
     }
 }
