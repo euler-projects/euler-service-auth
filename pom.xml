@@ -96,6 +96,10 @@
         </dependency>
         <dependency>
             <groupId>org.eulerframework.boot</groupId>
+            <artifactId>spring-boot-starter-euler-security-kms</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.eulerframework.boot</groupId>
             <artifactId>spring-boot-starter-euler-oauth2-authorization-server</artifactId>
         </dependency>
         <dependency>

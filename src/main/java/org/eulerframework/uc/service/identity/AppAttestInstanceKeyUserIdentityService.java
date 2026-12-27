@@ -22,7 +22,7 @@ import org.eulerframework.security.core.identity.InvalidUserIdentityException;
 import org.eulerframework.security.core.identity.UserIdentity;
 import org.eulerframework.security.core.identity.UserIdentityNotFoundException;
 import org.eulerframework.security.core.identity.UserIdentityService;
-import org.eulerframework.security.util.JwkUtils;
+import org.eulerframework.security.jwk.JwkUtils;
 import org.eulerframework.uc.entity.UserIdentityEntity;
 import org.eulerframework.uc.repository.UserIdentityRepository;
 import org.springframework.stereotype.Service;

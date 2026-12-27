@@ -39,7 +39,7 @@ application/json
 
 | PROPERTY | TYPE | REQUIRED | DESCRIPTION                                                                       |
 |----------|------|----------|-----------------------------------------------------------------------------------|
-| status   | enum | No       | 目标生命周期状态, 取值 `PENDING` / `ACTIVE` / `DEPRECATED` / `VERIFY_ONLY` / `RETIRED`; `null` 时不做任何变更 |
+| status   | enum | No       | 目标生命周期状态, 取值 `PENDING` / `ACTIVE` / `DEPRECATED` / `RETIRED`; `null` 时不做任何变更 |
 
 ### 请求示例
 

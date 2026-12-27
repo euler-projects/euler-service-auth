@@ -15,46 +15,44 @@
  */
 package org.eulerframework.uc.oauth2.model;
 
-import com.nimbusds.jose.Algorithm;
-import com.nimbusds.jose.jwk.KeyUse;
 import org.eulerframework.security.jwk.JwkStatus;
 import org.eulerframework.security.jwk.ManagedJwk;
 
 import java.time.Instant;
 
-
 /**
- * Read-only admin-API projection of a managed JWK. It omits the key material
- * itself and exposes only metadata safe to return from management endpoints.
+ * Read-only admin-API projection of a managed JWK. Projects purely from the
+ * non-secret {@link ManagedJwk} metadata DTO without decrypting private key
+ * material.
  *
  * @param kid        JWK {@code kid} claim
- * @param alg        JWK algorithm
- * @param use        JWK intended key use
+ * @param kty        JWK key type (e.g. {@code "RSA"}, {@code "EC"})
+ * @param alg        JWK algorithm (e.g. {@code "RS256"}, {@code "ES256"})
+ * @param use        JWK intended key use (e.g. {@code "sig"})
  * @param iat        JWK issue time
  * @param status     lifecycle status
  * @param hasPrivate {@code true} when the underlying JWK carries a private part
  */
 public record JwkKeyView(
         String kid,
-        Algorithm alg,
-        KeyUse use,
+        String kty,
+        String alg,
+        String use,
         Instant iat,
         JwkStatus status,
         boolean hasPrivate) {
 
     /**
-     * Project a {@link ManagedJwk} into its admin-facing view.
-     *
-     * @param managedJwk source JWK; must carry a non-{@code null} {@link ManagedJwk#getJwk()}
-     * @return view suitable for JSON serialisation
+     * Project a {@link ManagedJwk} metadata DTO into its admin-facing view.
      */
     public static JwkKeyView from(ManagedJwk managedJwk) {
         return new JwkKeyView(
                 managedJwk.getKid(),
-                managedJwk.getJwk().getAlgorithm(),
-                managedJwk.getJwk().getKeyUse(),
-                managedJwk.getJwk().getIssueTime().toInstant(),
+                managedJwk.getKty(),
+                managedJwk.getAlg(),
+                managedJwk.getUse(),
+                managedJwk.getIat(),
                 managedJwk.getStatus(),
-                managedJwk.getJwk().isPrivate());
+                Boolean.TRUE.equals(managedJwk.getHasPrivate()));
     }
 }

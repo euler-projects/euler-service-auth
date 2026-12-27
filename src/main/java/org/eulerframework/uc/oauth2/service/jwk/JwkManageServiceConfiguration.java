@@ -23,9 +23,10 @@ import org.springframework.context.annotation.Configuration;
 /**
  * JWK-specific bean wiring for the authorization server admin endpoints.
  *
- * <p>Persistent JWK storage ({@code JdbcJwkManageService}) is now auto-configured
- * by the framework when {@code euler.security.oauth2.authorizationserver.jwk.storage=jdbc}.
- * This configuration only contributes the server-side {@link JwkGenerator}.
+ * <p>Persistent JWK storage ({@code JdbcJwkManageService}) is auto-configured
+ * by the framework whenever {@code euler-security-kms}, {@code JdbcOperations},
+ * and a {@code JwkProtector} bean (e.g. via {@code euler.security.kms.master-keys})
+ * are present. This configuration only contributes the server-side {@link JwkGenerator}.
  */
 @Configuration(proxyBeanMethods = false)
 public class JwkManageServiceConfiguration {
