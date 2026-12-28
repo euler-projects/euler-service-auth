@@ -15,14 +15,14 @@
  */
 package org.eulerframework.uc.oauth2.model;
 
+import org.eulerframework.security.jwk.JwkMetadata;
 import org.eulerframework.security.jwk.JwkStatus;
-import org.eulerframework.security.jwk.ManagedJwk;
 
 import java.time.Instant;
 
 /**
  * Read-only admin-API projection of a managed JWK. Projects purely from the
- * non-secret {@link ManagedJwk} metadata DTO without decrypting private key
+ * non-secret {@link JwkMetadata} descriptor without decrypting private key
  * material.
  *
  * @param kid        JWK {@code kid} claim
@@ -43,16 +43,16 @@ public record JwkKeyView(
         boolean hasPrivate) {
 
     /**
-     * Project a {@link ManagedJwk} metadata DTO into its admin-facing view.
+     * Project a {@link JwkMetadata} descriptor into its admin-facing view.
      */
-    public static JwkKeyView from(ManagedJwk managedJwk) {
+    public static JwkKeyView from(JwkMetadata metadata) {
         return new JwkKeyView(
-                managedJwk.getKid(),
-                managedJwk.getKty(),
-                managedJwk.getAlg(),
-                managedJwk.getUse(),
-                managedJwk.getIat(),
-                managedJwk.getStatus(),
-                Boolean.TRUE.equals(managedJwk.getHasPrivate()));
+                metadata.getKid(),
+                metadata.getKty(),
+                metadata.getAlg(),
+                metadata.getUse(),
+                metadata.getIat(),
+                metadata.getStatus(),
+                Boolean.TRUE.equals(metadata.getHasPrivate()));
     }
 }

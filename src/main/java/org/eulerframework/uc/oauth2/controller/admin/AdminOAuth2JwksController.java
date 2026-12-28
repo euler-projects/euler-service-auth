@@ -17,13 +17,13 @@ package org.eulerframework.uc.oauth2.controller.admin;
 
 import com.nimbusds.jose.jwk.JWK;
 import org.eulerframework.boot.autoconfigure.support.security.oauth2.server.EulerOAuth2AuthorizationServerJwkConfiguration;
-import org.eulerframework.security.jwk.DefaultManagedJwk;
+import org.eulerframework.security.jwk.DefaultJwkMetadata;
 import org.eulerframework.security.jwk.JwkEntry;
 import org.eulerframework.security.jwk.JwkManageService;
+import org.eulerframework.security.jwk.JwkMetadata;
 import org.eulerframework.security.jwk.JwkStatus;
 import org.eulerframework.security.jwk.KeyAlreadyExistsException;
 import org.eulerframework.security.jwk.KeyNotFoundException;
-import org.eulerframework.security.jwk.ManagedJwk;
 import org.eulerframework.uc.oauth2.model.JwkKeyCreateRequest;
 import org.eulerframework.uc.oauth2.model.JwkKeyPatchRequest;
 import org.eulerframework.uc.oauth2.model.JwkKeyView;
@@ -94,7 +94,7 @@ public class AdminOAuth2JwksController {
         JWK jwk = this.jwkGenerator.generate(request.toSpec());
         JwkEntry entry = new JwkEntry(jwk, JwkStatus.PENDING);
         try {
-            ManagedJwk created = jwkManageService.createJwk(entry);
+            JwkMetadata created = jwkManageService.createJwk(entry);
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(JwkKeyView.from(created));
         }
@@ -108,10 +108,10 @@ public class AdminOAuth2JwksController {
      */
     @GetMapping
     public List<JwkKeyView> listKeys() {
-        List<ManagedJwk> managedJwks = requireManageService().listJwks();
-        List<JwkKeyView> views = new ArrayList<>(managedJwks.size());
-        for (ManagedJwk managedJwk : managedJwks) {
-            views.add(JwkKeyView.from(managedJwk));
+        List<JwkMetadata> keys = requireManageService().listJwks();
+        List<JwkKeyView> views = new ArrayList<>(keys.size());
+        for (JwkMetadata key : keys) {
+            views.add(JwkKeyView.from(key));
         }
         return views;
     }
@@ -125,11 +125,11 @@ public class AdminOAuth2JwksController {
      */
     @GetMapping("/{kid}")
     public JwkKeyView getKey(@PathVariable String kid) {
-        ManagedJwk managedJwk = requireManageService().loadJwkByKid(kid);
-        if (managedJwk == null) {
+        JwkMetadata metadata = requireManageService().loadJwkByKid(kid);
+        if (metadata == null) {
             throw new ResourceNotFoundException("Key not found");
         }
-        return JwkKeyView.from(managedJwk);
+        return JwkKeyView.from(metadata);
     }
 
     /**
@@ -143,7 +143,7 @@ public class AdminOAuth2JwksController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void patchKey(@PathVariable String kid,
                          @RequestBody JwkKeyPatchRequest request) {
-        DefaultManagedJwk patching = new DefaultManagedJwk();
+        DefaultJwkMetadata patching = new DefaultJwkMetadata();
         patching.setKid(kid);
         patching.setStatus(request.status());
         try {
