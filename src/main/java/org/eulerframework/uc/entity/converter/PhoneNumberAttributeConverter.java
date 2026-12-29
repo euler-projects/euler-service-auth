@@ -17,7 +17,7 @@ package org.eulerframework.uc.entity.converter;
 
 import jakarta.persistence.Converter;
 import org.eulerframework.data.convert.encrypt.AbstractEncryptedAttributeConverter;
-import org.eulerframework.security.crypto.DataCipher;
+import org.eulerframework.security.crypto.encrypt.DataEncryptor;
 
 /**
  * JPA {@link jakarta.persistence.AttributeConverter} that persists a raw
@@ -28,8 +28,8 @@ import org.eulerframework.security.crypto.DataCipher;
 @Converter
 public class PhoneNumberAttributeConverter extends AbstractEncryptedAttributeConverter<String> {
 
-    public PhoneNumberAttributeConverter(DataCipher dataCipher) {
-        super(dataCipher);
+    public PhoneNumberAttributeConverter(DataEncryptor dataEncryptor) {
+        super(dataEncryptor);
     }
 
     @Override
