@@ -1,0 +1,27 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "react": ["node_modules/@types/react"],
+      "react/*": ["node_modules/@types/react/*"],
+      "antd": ["node_modules/antd"],
+      "antd/*": ["node_modules/antd/*"],
+      "lucide-react": ["node_modules/lucide-react"],
+      "@euler-ui/core": ["../../../euler-ui/packages/ui-core/dist/types/index.d.ts"],
+      "@euler-ui/core/utils": ["../../../euler-ui/packages/ui-core/dist/types/lib/utils.d.ts"],
+      "@euler-ui/core/hooks": ["../../../euler-ui/packages/ui-core/dist/types/hooks/use-mobile.d.ts"],
+      "@euler-ui/core/icons": ["../../../euler-ui/packages/ui-core/dist/types/icons/index.d.ts"],
+      "@euler-ui/core/i18n": ["../../../euler-ui/packages/ui-core/dist/types/i18n/index.d.ts"],
+      "@euler-ui/nova": ["../../../euler-ui/packages/ui-nova/dist/types/index.d.ts"],
+      "@euler-ui/nova/i18n": ["../../../euler-ui/packages/ui-nova/dist/types/i18n/index.d.ts"],
+      "@euler-ui/nova/*": ["../../../euler-ui/packages/ui-nova/dist/types/ui/*.d.ts"],
+      "@euler-ui/luma": ["../../../euler-ui/packages/ui-luma/dist/types/index.d.ts"],
+      "@euler-ui/luma/*": ["../../../euler-ui/packages/ui-luma/dist/types/ui/*.d.ts"],
+      "@euler-ui/console-kit": ["../../../euler-ui/packages/console-kit/dist/types/index.d.ts"],
+      "@euler-ui/console-kit/*": ["../../../euler-ui/packages/console-kit/dist/types/*/index.d.ts"]
+    }
+  },
+  "include": ["src"]
+}

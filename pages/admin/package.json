@@ -7,7 +7,9 @@
     "dev": "vite",
     "dev:local": "EULER_UI_LOCAL=1 vite",
     "build": "tsc -b && vite build",
+    "build:local": "tsc -p tsconfig.local.json --noEmit && EULER_UI_LOCAL=${EULER_UI_LOCAL:-1} vite build",
     "lint": "tsc --noEmit",
+    "lint:local": "tsc -p tsconfig.local.json --noEmit",
     "preview": "vite preview"
   },
   "dependencies": {

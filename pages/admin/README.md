@@ -74,6 +74,12 @@ A helper script [`build.sh`](./build.sh) can be executed from any working direct
 
 The script switches into `pages/admin`, runs `npm ci && npm run build`, clears only `../../src/main/resources/static/assets/admin` and `../../src/main/resources/templates/admin` (leaving the sibling `entrance` app untouched), and copies `dist/assets/admin` and `dist/index.html` into place.
 
+To bundle against an unpublished sibling `euler-ui` checkout during local debugging (without touching `package.json` dependencies or `package-lock.json`), opt in explicitly via `EULER_UI_LOCAL=1`:
+
+```bash
+EULER_UI_LOCAL=1 ./pages/admin/build.sh
+```
+
 > Assets are emitted with absolute `/assets/admin/…` paths (no Vite `base` override) because the built `index.html` is served by Spring as a Thymeleaf template while `dist/assets/admin` is copied into the static root; a relative `base: './'` would resolve against the `/admin/console` route and 404.
 
 ## Project Layout

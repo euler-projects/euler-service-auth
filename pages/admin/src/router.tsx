@@ -24,7 +24,7 @@ import User from './admin/User';
 import UserDetail from './admin/UserDetail';
 import OAuth2Client from './admin/OAuth2Client';
 import CryptoKeys from './admin/CryptoKeys';
-import DataEncryption from './admin/DataEncryption';
+import SystemSettings from './admin/settings/SystemSettings';
 
 export const router = createBrowserRouter(
   [
@@ -33,6 +33,17 @@ export const router = createBrowserRouter(
       element: <ConsoleLayout />,
       children: [
         { index: true, element: <Navigate to="users" replace /> },
+        {
+          // Pure shadcn settings page — intentionally outside `<AntdAppRoute />`
+          // so antd's unlayered runtime styles never pollute `@euler-ui/nova`.
+          path: 'settings',
+          element: <SystemSettings />,
+          handle: { title: 'nav.settings' },
+        },
+        {
+          path: 'settings/data-encryption',
+          element: <Navigate to="/settings" replace />,
+        },
         {
           // antd `<App>` context boundary. Every descendant route may
           // call `App.useApp()` (message/modal holders) without
@@ -64,18 +75,9 @@ export const router = createBrowserRouter(
               handle: { title: 'nav.oauth2_client' },
             },
             {
-              path: 'settings',
-              element: <Navigate to="crypto-keys" replace />,
-            },
-            {
               path: 'settings/crypto-keys',
               element: <CryptoKeys />,
               handle: { title: 'nav.crypto_keys' },
-            },
-            {
-              path: 'settings/data-encryption',
-              element: <DataEncryption />,
-              handle: { title: 'nav.data_encryption' },
             },
           ],
         },

@@ -20,9 +20,20 @@ export async function fetchCsrf(): Promise<CsrfToken> {
     return res.json() as Promise<CsrfToken>;
 }
 
+/** HTTP error thrown by the shared fetch helpers, preserving status code. */
+export class ApiError extends Error {
+    readonly status: number;
+
+    constructor(status: number, message: string) {
+        super(message);
+        this.name = 'ApiError';
+        this.status = status;
+    }
+}
+
 async function throwIfNotOk(res: Response): Promise<void> {
     if (!res.ok) {
-        throw new Error((await res.text()) || `HTTP ${res.status}`);
+        throw new ApiError(res.status, (await res.text()) || `HTTP ${res.status}`);
     }
 }
 

@@ -6,7 +6,6 @@ import {
     Gauge,
     KeyRound,
     LayoutGrid,
-    Lock,
     Settings,
     ShieldCheck,
     User as UserIcon,
@@ -46,13 +45,10 @@ const buildMenuItems = (t: TFunction): MenuItem[] => [
         ],
     },
     {
-        key: 'settings',
+        key: '/settings',
         icon: Settings,
         label: t('nav.settings'),
-        children: [
-            { key: '/settings/crypto-keys', icon: KeyRound, label: t('nav.crypto_keys'), to: '/settings/crypto-keys' },
-            { key: '/settings/data-encryption', icon: Lock, label: t('nav.data_encryption'), to: '/settings/data-encryption' },
-        ],
+        to: '/settings',
     },
 ];
 

@@ -230,43 +230,80 @@
       "rewrapNoop": "所有持久化密钥均已由当前主 KEK 保护，无需重包装"
     }
   },
+  "settings": {
+    "title": "系统设置",
+    "description": "管理系统运行时的全局配置与安全选项。",
+    "saveChanges": "保存更改",
+    "applyChanges": "应用更改",
+    "unsavedChanges": "有尚未保存的更改。",
+    "retry": "重试"
+  },
   "dataEncryption": {
+    "section": {
+      "title": "数据加密",
+      "description": "为系统存储的敏感业务数据提供加密保护。",
+      "footerHint": "更改仅对之后新写入的数据生效，不影响历史数据读取。"
+    },
     "unavailable": {
-      "title": "持久数据加密管理未启用",
-      "description": "当前服务未挂载持久化 DataEncryptionManageService（默认明文/内存模式），如需在线配置数据加密策略，请配置 euler.setting.storage=jdbc 与 euler.security.crypto.storage=jdbc（或提供自定义 SettingStore）。"
+      "title": "数据加密设置暂不可用",
+      "description": "当前服务未开启在线数据加密配置能力，请检查服务端配置。"
+    },
+    "readOnly": {
+      "title": "当前配置为只读",
+      "description": "当前服务不支持在线修改此项设置，请通过服务端配置调整。"
     },
     "status": {
-      "enabled": "已启用 (JWE 加密写入)",
-      "disabled": "未启用 (明文写入)",
-      "plainAlg": "none (Unsecured JOSE)"
-    },
-    "statusCard": {
-      "title": "当前数据加密状态",
-      "mode": "运行模式",
-      "alg": "当前写入算法",
-      "kid": "当前写入密钥 (kid)",
-      "hint": "数据加密策略与密钥库解耦：修改此处策略仅影响后续新写入数据的加密方式（各节点在缓存 TTL 到期后自动同步生效）；历史已加密数据会始终按密文头部记录的 kid 自动查找解密，只需保持对应历史密钥处于「启用」状态即可。"
-    },
-    "formCard": {
-      "title": "数据加密策略配置"
+      "unavailable": "不可用",
+      "loadError": "加载失败"
     },
     "form": {
       "enabled": "启用数据加密",
-      "enabledHelp": "开启后，默认 DataCipher（如 JPA 敏感字段加密转换器）将使用下方指定的算法与密钥输出标准 RFC 7516 JWE 密文。",
-      "alg": "内容加密算法 (JWA)",
-      "algRequired": "请选择内容加密算法",
-      "kid": "当前写入密钥 (kid)",
-      "kidPlaceholder": "请选择一个启用状态的密钥",
-      "kidRequired": "请选择用于新数据加密的密钥",
-      "kidHelp": "仅展示所选算法下处于「启用」状态的密钥。",
-      "noActiveKeysTitle": "算法 {{alg}} 下暂无可用密钥",
-      "noActiveKeysDescription": "请先前往「加密密钥」页面生成或启用一个该算法的密钥，再返回此处绑定。",
-      "goToCryptoKeys": "前往加密密钥",
-      "disableNotice": "关闭数据加密后，后续新写入的数据将以标准 Unsecured JOSE 明文格式存储；历史已加密数据仍会正常解密。"
+      "advanced": "高级配置",
+      "alg": "加密算法",
+      "algHelp": "选择用于加密新写入数据的算法。"
+    },
+    "keyInfo": {
+      "title": "密钥信息",
+      "description": "当前用于数据加密的密钥基本信息，密钥材料仅安全保存在服务端。",
+      "kid": "密钥 ID",
+      "alg": "加密算法",
+      "status": "状态",
+      "createdAt": "创建时间",
+      "fingerprint": "指纹 (SHA-256)",
+      "loadFailed": "加载密钥信息失败",
+      "copyFailed": "复制失败",
+      "statusValues": {
+        "PENDING": "待生效",
+        "ACTIVE": "启用中",
+        "DEPRECATED": "已弃用",
+        "RETIRED": "已归档"
+      }
+    },
+    "confirm": {
+      "enableTitle": "确认开启数据加密？",
+      "enableDescription": "开启后，后续新写入的敏感数据将自动加密存储。请确保加密密钥得到妥善保护，若密钥丢失将导致已加密数据无法恢复。",
+      "enableDescriptionAutoKey": "开启后，系统将自动创建一个加密密钥，并对后续新写入的敏感数据加密存储。请确保加密密钥得到妥善保护，若密钥丢失将导致已加密数据无法恢复。",
+      "enableButton": "确认开启",
+      "enableButtonCountdown": "确认开启 ({{seconds}}s)",
+      "disableTitle": "确认关闭数据加密？",
+      "disableDescription": "关闭后，后续新写入的敏感数据将不再加密，直接以明文存储。历史已加密数据仍可正常读取。",
+      "disableButton": "确认关闭",
+      "disableButtonCountdown": "确认关闭 ({{seconds}}s)",
+      "switchAlgTitle": "确认切换加密算法？",
+      "switchAlgDescription": "切换加密算法为 {{alg}} 后，系统将自动创建一把新密钥用于后续数据加密。即使之后再切回原算法，也会重新创建新密钥，不会恢复使用之前的密钥。历史已加密数据仍可正常读取。",
+      "switchAlgCancelButton": "保持 {{alg}}",
+      "switchAlgButton": "确认切换至 {{alg}}",
+      "switchAlgButtonCountdown": "确认切换至 {{alg}} ({{seconds}}s)"
     },
     "toast": {
-      "savedEnabled": "数据加密策略已更新：{{alg}} / {{kid}}",
-      "savedDisabled": "已关闭新写入数据加密（切换为明文模式）"
+      "loadFailed": "加载设置失败",
+      "saveFailed": "保存设置失败",
+      "enabledSuccess": "已开启数据加密",
+      "savedEnabled": "数据加密配置已更新",
+      "savedDisabled": "已关闭数据加密",
+      "autoCreateKeyFailed": "自动创建加密密钥失败",
+      "autoCreateKeyUnavailableTitle": "无法自动创建加密密钥",
+      "autoCreateKeyUnavailableDescription": "当前服务未开启在线密钥创建能力，请先在服务端配置加密密钥后再启用。"
     }
   }
 }

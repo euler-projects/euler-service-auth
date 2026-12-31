@@ -230,43 +230,80 @@
       "rewrapNoop": "All persisted keys are already wrapped under the current primary KEK"
     }
   },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage global runtime configuration and security options.",
+    "saveChanges": "Save changes",
+    "applyChanges": "Apply changes",
+    "unsavedChanges": "You have unsaved changes.",
+    "retry": "Retry"
+  },
   "dataEncryption": {
+    "section": {
+      "title": "Data Encryption",
+      "description": "Protects sensitive business data stored by the system with encryption.",
+      "footerHint": "Changes apply to newly written data only and do not affect existing records."
+    },
     "unavailable": {
-      "title": "Persistent Data Encryption Management Not Enabled",
-      "description": "No persistent DataEncryptionManageService is active on this server (running in default plaintext / in-memory mode). Configure euler.setting.storage=jdbc and euler.security.crypto.storage=jdbc (or register a custom SettingStore) to manage data encryption policy online."
+      "title": "Data encryption settings unavailable",
+      "description": "Online data encryption configuration is not enabled on this server."
+    },
+    "readOnly": {
+      "title": "Configuration is read-only",
+      "description": "This server does not allow updating these settings online. Update them in server configuration instead."
     },
     "status": {
-      "enabled": "Enabled (JWE Encrypted Writes)",
-      "disabled": "Disabled (Plaintext Writes)",
-      "plainAlg": "none (Unsecured JOSE)"
-    },
-    "statusCard": {
-      "title": "Current Data Encryption Status",
-      "mode": "Mode",
-      "alg": "Active Write Algorithm",
-      "kid": "Active Write Key (kid)",
-      "hint": "Data encryption policy is decoupled from the key store: updating this policy affects new data writes (propagating across nodes once cache TTL elapses), while historical encrypted records continue to decrypt via their embedded kid as long as that key remains Active."
-    },
-    "formCard": {
-      "title": "Data Encryption Policy Settings"
+      "unavailable": "Unavailable",
+      "loadError": "Load failed"
     },
     "form": {
-      "enabled": "Enable Data Encryption",
-      "enabledHelp": "When enabled, the default DataCipher (e.g. JPA encrypted attribute converters) encrypts new writes as standard RFC 7516 JWE using the selected algorithm and key.",
-      "alg": "Content Encryption Algorithm (JWA)",
-      "algRequired": "Please select a content encryption algorithm",
-      "kid": "Active Write Key (kid)",
-      "kidPlaceholder": "Select an active key",
-      "kidRequired": "Please select a key for data encryption",
-      "kidHelp": "Only Active keys matching the selected algorithm are listed.",
-      "noActiveKeysTitle": "No Active Keys Available for {{alg}}",
-      "noActiveKeysDescription": "Generate or enable a key for this algorithm on the Encryption Keys page first, then select it here.",
-      "goToCryptoKeys": "Go to Encryption Keys",
-      "disableNotice": "Disabling data encryption switches new writes to standard Unsecured JOSE plaintext format; existing encrypted data will continue to decrypt normally."
+      "enabled": "Enable data encryption",
+      "advanced": "Advanced settings",
+      "alg": "Encryption algorithm",
+      "algHelp": "Select the algorithm used to encrypt newly written data."
+    },
+    "keyInfo": {
+      "title": "Key Information",
+      "description": "Metadata for the active data encryption key. Secret key material never leaves the server.",
+      "kid": "Key ID",
+      "alg": "Algorithm",
+      "status": "Status",
+      "createdAt": "Created",
+      "fingerprint": "Fingerprint (SHA-256)",
+      "loadFailed": "Failed to load key information",
+      "copyFailed": "Failed to copy",
+      "statusValues": {
+        "PENDING": "Pending",
+        "ACTIVE": "Active",
+        "DEPRECATED": "Deprecated",
+        "RETIRED": "Retired"
+      }
+    },
+    "confirm": {
+      "enableTitle": "Enable data encryption?",
+      "enableDescription": "Newly written sensitive data will be automatically encrypted. Make sure encryption keys are safely preserved; losing a key makes encrypted data unrecoverable.",
+      "enableDescriptionAutoKey": "A new encryption key will be created automatically and used to encrypt newly written sensitive data. Make sure encryption keys are safely preserved; losing a key makes encrypted data unrecoverable.",
+      "enableButton": "Enable encryption",
+      "enableButtonCountdown": "Enable encryption ({{seconds}}s)",
+      "disableTitle": "Disable data encryption?",
+      "disableDescription": "Newly written sensitive data will be stored as plaintext. Existing encrypted data will remain readable.",
+      "disableButton": "Disable encryption",
+      "disableButtonCountdown": "Disable encryption ({{seconds}}s)",
+      "switchAlgTitle": "Change encryption algorithm?",
+      "switchAlgDescription": "Switching to {{alg}} will automatically create a new key for future writes. Even if you switch back to the previous algorithm later, a brand-new key will be generated instead of reusing the previous one. Existing encrypted data will remain readable.",
+      "switchAlgCancelButton": "Keep {{alg}}",
+      "switchAlgButton": "Switch to {{alg}}",
+      "switchAlgButtonCountdown": "Switch to {{alg}} ({{seconds}}s)"
     },
     "toast": {
-      "savedEnabled": "Updated data encryption policy: {{alg}} / {{kid}}",
-      "savedDisabled": "Disabled data encryption for new writes (switched to plaintext mode)"
+      "loadFailed": "Failed to load settings",
+      "saveFailed": "Failed to save settings",
+      "enabledSuccess": "Data encryption enabled",
+      "savedEnabled": "Data encryption settings updated",
+      "savedDisabled": "Data encryption disabled",
+      "autoCreateKeyFailed": "Failed to automatically create an encryption key",
+      "autoCreateKeyUnavailableTitle": "Unable to auto-create encryption key",
+      "autoCreateKeyUnavailableDescription": "Online key generation is not enabled on this server. Configure an encryption key on the server before enabling."
     }
   }
 }
