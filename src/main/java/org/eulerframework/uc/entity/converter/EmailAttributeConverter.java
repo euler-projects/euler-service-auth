@@ -16,8 +16,10 @@
 package org.eulerframework.uc.entity.converter;
 
 import jakarta.persistence.Converter;
+import org.eulerframework.boot.autoconfigure.support.security.crypto.EulerSecurityCryptoAutoConfiguration;
 import org.eulerframework.data.convert.encrypt.AbstractEncryptedAttributeConverter;
-import org.eulerframework.security.crypto.encrypt.DataEncryptor;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.crypto.encrypt.TextEncryptor;
 
 /**
  * JPA {@link jakarta.persistence.AttributeConverter} that persists a raw
@@ -28,8 +30,10 @@ import org.eulerframework.security.crypto.encrypt.DataEncryptor;
 @Converter
 public class EmailAttributeConverter extends AbstractEncryptedAttributeConverter<String> {
 
-    public EmailAttributeConverter(DataEncryptor dataEncryptor) {
-        super(dataEncryptor);
+    public EmailAttributeConverter(
+            @Qualifier(EulerSecurityCryptoAutoConfiguration.CRYPTO_TEXT_ENCRYPTOR_BEAN_NAME)
+            TextEncryptor textEncryptor) {
+        super(textEncryptor);
     }
 
     @Override

@@ -94,7 +94,7 @@ public class AdminOAuth2JwksController {
         JWK jwk = this.jwkGenerator.generate(request.toSpec());
         JwkEntry entry = new JwkEntry(jwk, JwkStatus.PENDING);
         try {
-            JwkMetadata created = jwkManageService.createJwk(entry);
+            JwkMetadata created = jwkManageService.saveJwk(entry);
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(JwkKeyView.from(created));
         }
