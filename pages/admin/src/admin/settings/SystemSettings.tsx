@@ -7,7 +7,7 @@ import { SettingsPage } from './SettingsLayout';
 /**
  * Flat, grouped system settings page (pure shadcn / @euler-ui/nova).
  * Lives outside `<AntdAppRoute />` in router.tsx so no antd runtime rules
- * pollute this surface. Additional settings sections (such as KMS key
+ * pollute this surface. Additional settings sections (such as JWK
  * management) plug in vertically as peer `<SettingsSection>` blocks.
  */
 const SystemSettings = (): ReactElement => {

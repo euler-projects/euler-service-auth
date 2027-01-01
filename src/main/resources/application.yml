@@ -163,9 +163,9 @@ euler:
         crypto:
           enabled: true
           base-path: /admin/api/crypto
-        kms:
+        jwk:
           enabled: true
-          base-path: /admin/api/kms
+          base-path: /admin/api/jwks
     login-method:
       password:
         password:

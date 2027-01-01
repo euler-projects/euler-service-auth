@@ -59,7 +59,7 @@ const CRYPTO_BASE_API = '/admin/api/crypto';
 const ENCRYPTION_POLICY_API = `${CRYPTO_BASE_API}/encryption-policy`;
 const ENCRYPTION_ALGORITHMS_API = `${CRYPTO_BASE_API}/encryption-algorithms`;
 const ENCRYPTION_KEYS_API = `${CRYPTO_BASE_API}/encryption-keys`;
-const KMS_KEYS_API = '/admin/api/kms/keys';
+const JWKS_API = '/admin/api/jwks';
 
 const DEFAULT_ALGORITHM = 'A256GCM';
 const CONFIRM_COUNTDOWN_SECONDS = 5;
@@ -320,7 +320,7 @@ export function DataEncryptionSection(): ReactElement {
     };
 
     /**
-     * Always creates a brand-new symmetric key via KMS and binds it to the
+     * Always creates a brand-new symmetric key via the JWK endpoint and binds it to the
      * data-encryption policy. Never auto-selects pre-existing keys from the
      * keystore because they may belong to other consumers or purposes.
      */
@@ -328,7 +328,7 @@ export function DataEncryptionSection(): ReactElement {
         async (targetAlg: string): Promise<boolean> => {
             let created: JwkMetadataDto | null;
             try {
-                created = await apiPost<JwkMetadataDto>(KMS_KEYS_API, {
+                created = await apiPost<JwkMetadataDto>(JWKS_API, {
                     alg: targetAlg,
                 });
             } catch (err) {
