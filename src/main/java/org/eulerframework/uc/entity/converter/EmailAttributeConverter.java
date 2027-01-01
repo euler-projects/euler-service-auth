@@ -16,7 +16,7 @@
 package org.eulerframework.uc.entity.converter;
 
 import jakarta.persistence.Converter;
-import org.eulerframework.boot.autoconfigure.support.security.crypto.EulerSecurityCryptoAutoConfiguration;
+import org.eulerframework.boot.security.crypto.autoconfigure.EulerSecurityCryptoAutoConfiguration;
 import org.eulerframework.data.convert.encrypt.AbstractEncryptedAttributeConverter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.crypto.encrypt.TextEncryptor;

@@ -16,7 +16,7 @@
 package org.eulerframework.uc.oauth2.controller.admin;
 
 import com.nimbusds.jose.jwk.JWK;
-import org.eulerframework.boot.autoconfigure.support.security.oauth2.server.EulerOAuth2AuthorizationServerJwkConfiguration;
+import org.eulerframework.boot.security.oauth2.server.authorization.autoconfigure.EulerOAuth2AuthorizationServerJwkConfiguration;
 import org.eulerframework.security.jwk.DefaultJwkMetadata;
 import org.eulerframework.security.jwk.JwkEntry;
 import org.eulerframework.security.jwk.JwkManageService;

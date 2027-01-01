@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.0</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>org.eulerframework</groupId>
@@ -14,7 +14,7 @@
     <name>Euler Authorization Server</name>
     <properties>
         <java.version>25</java.version>
-        <spring-cloud.version>2025.1.2</spring-cloud.version>
+        <spring-cloud.version>2026.0.1</spring-cloud.version>
         <euler-boot.version>2.0.0-SNAPSHOT</euler-boot.version>
 
         <bouncycastle.version>1.84</bouncycastle.version>
@@ -41,15 +41,15 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-oauth2-authorization-server</artifactId>
+            <artifactId>spring-boot-starter-security-oauth2-authorization-server</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+            <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -67,7 +67,7 @@
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -88,6 +88,10 @@
         </dependency>
         <dependency>
             <groupId>org.eulerframework.boot</groupId>
+            <artifactId>spring-boot-starter-euler-setting</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.eulerframework.boot</groupId>
             <artifactId>spring-boot-starter-euler-data-jpa</artifactId>
         </dependency>
         <dependency>
@@ -96,25 +100,19 @@
         </dependency>
         <dependency>
             <groupId>org.eulerframework.boot</groupId>
-            <artifactId>spring-boot-starter-euler-oauth2-authorization-server</artifactId>
+            <artifactId>spring-boot-starter-euler-security-crypto</artifactId>
         </dependency>
         <dependency>
             <groupId>org.eulerframework.boot</groupId>
-            <artifactId>spring-boot-starter-euler-oauth2-resource-server</artifactId>
-        </dependency>
-
-        <!-- Google / generic OIDC login (browser redirect flow) -->
-        <dependency>
-            <groupId>org.eulerframework</groupId>
-            <artifactId>euler-security-oauth2-client</artifactId>
+            <artifactId>spring-boot-starter-euler-security-oauth2-client</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.eulerframework</groupId>
-            <artifactId>euler-setting</artifactId>
+            <groupId>org.eulerframework.boot</groupId>
+            <artifactId>spring-boot-starter-euler-security-oauth2-authorization-server</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.eulerframework</groupId>
-            <artifactId>euler-security-crypto</artifactId>
+            <groupId>org.eulerframework.boot</groupId>
+            <artifactId>spring-boot-starter-euler-security-oauth2-resource-server</artifactId>
         </dependency>
 
         <dependency>
